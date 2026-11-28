@@ -1,4 +1,4 @@
-name: Localize TVBox Sources (input.txt -> out.txt)
+name: Localize & Speedtest TVBox Sources
 
 on:
   push:
@@ -7,12 +7,17 @@ on:
       - 'input.txt'
       - 'scripts/localize_and_check.py'
   workflow_dispatch:
+    inputs:
+      test_url:
+        description: '可选：填线上订阅链接(如 https://kyomomo.top/xxx.json)全量测速；留空则测 input.txt'
+        required: false
+        default: ''
 
 permissions:
   contents: write
 
 jobs:
-  localize:
+  localize_and_speedtest:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -23,16 +28,18 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run localization script
+      - name: Run localization and speedtest
+        env:
+          TEST_URL: ${{ github.event.inputs.test_url }}
         run: python3 scripts/localize_and_check.py
 
-      - name: Commit localized assets and out.txt
+      - name: Commit localized assets, out.txt and status.md
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add assets/ out.txt status.md
           if ! git diff --cached --quiet; then
-            git commit -m "chore: localize input.txt -> out.txt"
+            git commit -m "chore: update localized sources and speedtest report"
             git push
           else
             echo "No changes to commit."
