@@ -1,0 +1,41 @@
+name: 同步本地化脚本并自动体检
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'source.json'
+      - 'scripts/localize_and_check.py'
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python 环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 运行私有化备份与测活脚本
+        run: python3 scripts/localize_and_check.py
+
+      - name: 自动提交更新后的脚本与三路订阅文件
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/ tvbox_jsd.json tvbox_wget.json tvbox_ghproxy.json status.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: 自动同步本地化脚本与体检报告"
+            git push
+          else
+            echo "没有新变化，无需提交"
+          fi
