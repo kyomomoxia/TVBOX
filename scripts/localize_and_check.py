@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
 """
-TVBox 私有化托管 + 多路加速生成 + 每日自动体检脚本
-运行在 GitHub Actions 中：
-1. 自动将 source.json 里所有第三方外链脚本 (.py / .js / .json / .jar) 抓回本仓库 assets/ 目录（纯英文/哈希文件名，杜绝中文路径报错）。
-2. 若某个第三方网盘临时挂了，自动保留本仓库上次已缓存的副本，防止源连坐失效。
-3. 自动生成 3 个国内高速订阅文件（自动适配你的 GitHub 仓库名）：
-   - tvbox_jsd.json     (cdn.jsdmirror.com 国内极速主线)
-   - tvbox_wget.json    (wget.la 高速备用线)
-   - tvbox_ghproxy.json (gh-proxy.com 高速备用线)
-4. 顺带检测 type: 1 采集站和动态域名 txt 的实时连通性，输出 status.md 体检报告。
+TVBox 源私有化加工厂 (input.txt -> assets/ + out.txt + status.md)
+用法：把网上找到的新源（单条、多条、或整个 sites 数组）直接粘贴进 input.txt 保存，
+GitHub Actions 会自动把里面的第三方 .py/.js/.jar/.json/.png 下载存进本仓库 assets/，
+并把替换成国内 CDN 链接的成品输出到 out.txt，直接复制粘进你的 kyomomo.top JSON 即可。
 """
 import copy
 import hashlib
@@ -20,9 +15,13 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "YOUR_USER/YOUR_REPO")
+REPO = os.environ.get("GITHUB_REPOSITORY", "kyomomoxia/TVBOX")
 BRANCH = os.environ.get("GITHUB_REF_NAME", "main")
-SOURCE_FILE = "source.json"
+CDN_PREFIX = f"https://cdn.jsdmirror.com/gh/{REPO}@{BRANCH}/"
+
+INPUT_FILE = "input.txt"
+OUTPUT_FILE = "out.txt"
+STATUS_FILE = "status.md"
 ASSETS_DIR = "assets"
 TIMEOUT = 15
 
@@ -31,19 +30,59 @@ HEADERS = {
     "Accept": "*/*",
 }
 
-# 3 套国内加速前缀模板
-MIRRORS = {
-    "tvbox_jsd.json": f"https://cdn.jsdmirror.com/gh/{REPO}@{BRANCH}/",
-    "tvbox_wget.json": f"https://wget.la/https://raw.githubusercontent.com/{REPO}/{BRANCH}/",
-    "tvbox_ghproxy.json": f"https://gh-proxy.com/https://raw.githubusercontent.com/{REPO}/{BRANCH}/",
-}
+
+def strip_comments(text: str) -> str:
+    """去掉行首或空白后的 // 注释，不误伤 http:// 和 https://"""
+    lines = []
+    for line in text.splitlines():
+        cleaned = re.sub(r'(^|\s)//.*$', '', line)
+        lines.append(cleaned)
+    return "\n".join(lines)
+
+
+def parse_input_sites(raw_text: str):
+    """兼容粘贴单条 {...}、多条 {...},{...},、带 "sites": [...] 或完整 JSON"""
+    text = strip_comments(raw_text).strip()
+    if not text:
+        return []
+
+    # 去掉末尾多余逗号
+    text = re.sub(r',\s*$', '', text)
+    # 去掉对象或数组内部的尾逗号
+    text = re.sub(r',\s*([\]}])', r'\1', text)
+
+    # 情况 1: 直接粘贴了 "sites": [ ... ]
+    if re.match(r'^"sites"\s*:', text):
+        obj = json.loads("{" + text + "}")
+        return obj.get("sites", [])
+
+    # 情况 2: 完整 JSON 对象（含 "sites"）或单个站点对象
+    try:
+        obj = json.loads(text)
+        if isinstance(obj, dict):
+            if "sites" in obj and isinstance(obj["sites"], list):
+                return obj["sites"]
+            return [obj]
+        if isinstance(obj, list):
+            return obj
+    except json.JSONDecodeError:
+        pass
+
+    # 情况 3: 粘贴了多条用逗号分隔的 {...}, {...}（没有外层中括号）
+    wrapped = "[" + text + "]"
+    wrapped = re.sub(r',\s*([\]}])', r'\1', wrapped)
+    obj = json.loads(wrapped)
+    if isinstance(obj, list):
+        return obj
+    raise ValueError("无法识别 input.txt 中的 JSON 格式，请检查括号或引号是否成对。")
+
 
 def safe_url(url: str) -> str:
-    """对 URL 中的中文、空格、括号进行安全编码"""
     parts = urllib.parse.urlsplit(url)
     path = urllib.parse.quote(urllib.parse.unquote(parts.path), safe="/:@!$&'*+,;=-._~")
     query = urllib.parse.quote(urllib.parse.unquote(parts.query), safe="=&/:?@!$'()*+,;=-._~")
     return urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, query, parts.fragment))
+
 
 def fetch_bytes(url: str, timeout: int = TIMEOUT):
     req = urllib.request.Request(safe_url(url), headers=HEADERS)
@@ -53,8 +92,8 @@ def fetch_bytes(url: str, timeout: int = TIMEOUT):
         ms = int((time.time() - t0) * 1000)
         return resp.status, data, ms
 
+
 def is_valid_script(data: bytes, ext: str) -> bool:
-    """防止把 404/403 的 HTML 报错页误存成 .py 或 .js"""
     if not data or len(data) < 30:
         return False
     head = data[:300].lstrip().lower()
@@ -63,21 +102,32 @@ def is_valid_script(data: bytes, ext: str) -> bool:
             return False
     return True
 
-def guess_ext(url: str, kind: str) -> str:
+
+def guess_ext(url: str, subdir: str) -> str:
     path = urllib.parse.urlsplit(url).path.lower()
     for e in (".py", ".js", ".json", ".jar", ".png", ".jpg", ".txt"):
         if path.endswith(e):
             return e
-    return {"jar": ".jar", "py": ".py", "js": ".js"}.get(kind, ".bin")
+    return {"jar": ".jar", "py": ".py", "js": ".js"}.get(subdir, ".bin")
+
+
+def should_localize_url(url: str) -> bool:
+    if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+        return False
+    # 已经是自己仓库的就不再重复抓
+    if REPO.lower() in url.lower() and "/assets/" in url.lower():
+        return False
+    low = urllib.parse.urlsplit(url).path.lower()
+    if any(k in url.lower() for k in ("provide/vod", ".php?", "api.php/app", "appdomain.txt", "myqcloud.com", "aliyuncs.com", "123clouddisk.com")):
+        return False
+    return low.endswith((".py", ".js", ".json", ".jar", ".png", ".jpg"))
+
 
 def localize_asset(raw_url: str, subdir: str, is_jar: bool = False):
-    """
-    下载外链资产到本地 assets/<subdir>/<hash><ext>。
-    若拉取失败但本地已有历史缓存，保留本地缓存（防删盘）！
-    返回 (rel_path_with_md5_or_None, status_str)
-    """
     if not raw_url or not isinstance(raw_url, str) or not raw_url.startswith(("http://", "https://")):
         return None, "skip"
+    if REPO.lower() in raw_url.lower() and "/assets/" in raw_url.lower():
+        return None, "已本地化"
 
     md5_suffix = ""
     url = raw_url
@@ -96,139 +146,105 @@ def localize_asset(raw_url: str, subdir: str, is_jar: bool = False):
             with open(rel_path, "wb") as f:
                 f.write(data)
             if is_jar:
-                real_md5 = hashlib.md5(data).hexdigest()
-                md5_suffix = f";md5;{real_md5}"
-            return rel_path + md5_suffix, f"OK ({ms}ms, 已更新缓存)"
-        else:
-            raise ValueError(f"HTTP {status} 或返回无效内容")
+                md5_suffix = f";md5;{hashlib.md5(data).hexdigest()}"
+            return f"{CDN_PREFIX}{rel_path}{md5_suffix}", f"OK ({ms}ms，已存入本仓)"
+        raise ValueError(f"HTTP {status} 或内容无效")
     except Exception as e:
         if os.path.exists(rel_path) and os.path.getsize(rel_path) > 30:
             if is_jar and not md5_suffix:
                 with open(rel_path, "rb") as f:
                     md5_suffix = f";md5;{hashlib.md5(f.read()).hexdigest()}"
-            return rel_path + md5_suffix, f"CACHED (外链异常: {e}，已启用本地备份)"
-        return None, f"FAIL ({e})"
+            return f"{CDN_PREFIX}{rel_path}{md5_suffix}", f"CACHED (外链失效，已沿用本仓备份)"
+        return None, f"FAIL ({type(e).__name__}: {e})"
 
-def should_localize_url(url: str) -> bool:
-    if not isinstance(url, str) or not url.startswith(("http://", "https://")):
-        return False
-    low = urllib.parse.urlsplit(url).path.lower()
-    # 跳过动态接口 (type 1 / type 4 / php / vod)
-    if any(k in url.lower() for k in ("provide/vod", ".php?", "api.php/app", "appdomain.txt", "myqcloud.com", "aliyuncs.com", "123clouddisk.com")):
-        return False
-    return low.endswith((".py", ".js", ".json", ".jar", ".png", ".jpg"))
-
-def check_endpoint(url: str, is_vod: bool = False) -> str:
-    test_url = url
-    if is_vod and "ac=" not in url:
-        sep = "&" if "?" in url else "?"
-        test_url = f"{url}{sep}ac=list"
-    try:
-        status, data, ms = fetch_bytes(test_url, timeout=10)
-        if status == 200 and len(data) > 20:
-            if is_vod:
-                txt = data.decode("utf-8", errors="ignore")
-                if '"list"' in txt or '"class"' in txt or "<list" in txt:
-                    return f"OK ({ms}ms)"
-                return f"WARN (无片单数据, {ms}ms)"
-            return f"OK ({ms}ms)"
-        return f"FAIL (HTTP {status})"
-    except Exception as e:
-        return f"FAIL ({type(e).__name__})"
 
 def main():
-    with open(SOURCE_FILE, "r", encoding="utf-8") as f:
-        cfg = json.load(f)
+    if not os.path.exists(INPUT_FILE):
+        print(f"未找到 {INPUT_FILE}，跳过。")
+        return
 
-    # 1. 本地化顶层 spider
-    report_lines = []
+    with open(INPUT_FILE, "r", encoding="utf-8") as f:
+        raw_text = f.read()
+
+    sites = parse_input_sites(raw_text)
+    if not sites:
+        with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+            f.write("")
+        print("input.txt 为空，已清空 out.txt。")
+        return
+
     tz = timezone(timedelta(hours=8))
     now_str = datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S (北京时间)")
-    report_lines.append(f"# TVBox 私有仓自动体检与备份报告\n")
-    report_lines.append(f"- **最后更新时间**：{now_str}")
-    report_lines.append(f"- **仓库**：`{REPO}`\n")
-    report_lines.append("## 订阅地址（三选一，国内直接填进影视仓/TVBox）\n")
-    for fname, prefix in MIRRORS.items():
-        report_lines.append(f"- **{fname}**：`{prefix}{fname}`")
-    report_lines.append("\n## 站点本地化与连通性体检\n")
-    report_lines.append("| 站点名称 | 类型 | 本地化/体检状态 |")
-    report_lines.append("| :--- | :--- | :--- |")
+    report = [
+        "# 源加工结果报告 (input.txt -> out.txt)\n",
+        f"- **处理时间**：{now_str}",
+        f"- **处理条数**：{len(sites)} 条",
+        f"- **CDN 加速前缀**：`{CDN_PREFIX}`\n",
+        "| 站点名称 | 类型 | 本地化处理状态 |",
+        "| :--- | :--- | :--- |",
+    ]
 
-    localized_cfg = copy.deepcopy(cfg)
-    url_map = {}  # original -> relative_path
+    url_map = {}
+    out_sites = []
 
-    if localized_cfg.get("spider"):
-        rel, st = localize_asset(localized_cfg["spider"], "jar", is_jar=True)
-        if rel:
-            url_map[localized_cfg["spider"]] = rel
-            localized_cfg["spider"] = f"__PREFIX__{rel}"
-        report_lines.append(f"| 顶层 spider | JAR | {st} |")
-
-    # 2. 遍历 sites 本地化 .py / .js / .jar / 静态 ext
-    for site in localized_cfg.get("sites", []):
+    for orig in sites:
+        site = copy.deepcopy(orig)
         name = site.get("name", site.get("key", "未知"))
         stype = site.get("type")
         api = site.get("api", "")
         statuses = []
 
-        # 站点独立 jar
         if "jar" in site and site["jar"]:
             orig_jar = site["jar"]
             if orig_jar in url_map:
-                site["jar"] = f"__PREFIX__{url_map[orig_jar]}"
-                statuses.append("JAR复用缓存")
+                site["jar"] = url_map[orig_jar]
+                statuses.append("JAR复用")
             else:
-                rel, st = localize_asset(orig_jar, "jar", is_jar=True)
-                if rel:
-                    url_map[orig_jar] = rel
-                    site["jar"] = f"__PREFIX__{rel}"
+                new_url, st = localize_asset(orig_jar, "jar", is_jar=True)
+                if new_url:
+                    url_map[orig_jar] = new_url
+                    site["jar"] = new_url
                 statuses.append(f"JAR:{st}")
 
-        # 站点 api (.py / .js)
         if stype == 3 and should_localize_url(api):
             sub = "py" if api.lower().endswith(".py") else "js"
             if api in url_map:
-                site["api"] = f"__PREFIX__{url_map[api]}"
-                statuses.append(f"{sub.upper()}复用缓存")
+                site["api"] = url_map[api]
+                statuses.append(f"{sub.upper()}复用")
             else:
-                rel, st = localize_asset(api, sub, is_jar=False)
-                if rel:
-                    url_map[api] = rel
-                    site["api"] = f"__PREFIX__{rel}"
+                new_url, st = localize_asset(api, sub, is_jar=False)
+                if new_url:
+                    url_map[api] = new_url
+                    site["api"] = new_url
                 statuses.append(f"{sub.upper()}:{st}")
-        elif stype in (0, 1) and api.startswith(("http://", "https://")):
-            statuses.append(f"采集探测:{check_endpoint(api, is_vod=True)}")
 
-        # 站点 ext（如果是静态规则文件 URL 则本地化；如果是动态 App 域名 txt 则测活）
         ext = site.get("ext")
         if isinstance(ext, str) and should_localize_url(ext):
             if ext in url_map:
-                site["ext"] = f"__PREFIX__{url_map[ext]}"
+                site["ext"] = url_map[ext]
             else:
-                rel, st = localize_asset(ext, "ext", is_jar=False)
-                if rel:
-                    url_map[ext] = rel
-                    site["ext"] = f"__PREFIX__{rel}"
+                new_url, st = localize_asset(ext, "ext", is_jar=False)
+                if new_url:
+                    url_map[ext] = new_url
+                    site["ext"] = new_url
                 statuses.append(f"EXT:{st}")
-        elif isinstance(ext, dict):
-            dyn = ext.get("site") or ext.get("host")
-            if isinstance(dyn, str) and dyn.startswith(("http://", "https://")) and dyn.endswith(".txt"):
-                statuses.append(f"动态域名:{check_endpoint(dyn, is_vod=False)}")
 
-        status_text = " / ".join(statuses) if statuses else "内置CSP/直连"
-        report_lines.append(f"| {name} | type {stype} | {status_text} |")
+        out_sites.append(site)
+        report.append(f"| {name} | type {stype} | {' / '.join(statuses) if statuses else '无需本地化（直连/内置）'} |")
 
-    # 3. 输出 3 套不同加速前缀的最终配置文件
-    raw_json_template = json.dumps(localized_cfg, ensure_ascii=False, indent=2)
-    for fname, prefix in MIRRORS.items():
-        final_text = raw_json_template.replace("__PREFIX__", prefix)
-        with open(fname, "w", encoding="utf-8") as f:
-            f.write(final_text)
+    # 输出到 out.txt：每条紧凑一行 + 末尾逗号，直接全选复制粘贴进你的 kyomomo.top JSON 的 sites 数组即可
+    out_lines = [
+        "    " + json.dumps(s, ensure_ascii=False) + ","
+        for s in out_sites
+    ]
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+        f.write("\n".join(out_lines) + "\n")
 
-    with open("status.md", "w", encoding="utf-8") as f:
-        f.write("\n".join(report_lines) + "\n")
+    with open(STATUS_FILE, "w", encoding="utf-8") as f:
+        f.write("\n".join(report) + "\n")
 
-    print(f"Done! Generated {len(MIRRORS)} configs and status.md. Cached {len(url_map)} unique assets.")
+    print(f"Processed {len(out_sites)} sites -> {OUTPUT_FILE} (cached {len(url_map)} assets).")
+
 
 if __name__ == "__main__":
     main()
