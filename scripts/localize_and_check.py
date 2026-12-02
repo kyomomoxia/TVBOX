@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
 """
-TVBox 源私有化加工厂 + 一键测速体检 (input.txt -> assets/ + out.txt + status.md)
-功能：
-1. 日常加工：修改 input.txt 提交后，自动下载第三方 .py/.js/.jar/静态规则到本仓 assets/，
-   输出纯英文 CDN 链接到 out.txt，并同步测速生成 status.md。
-2. 一键测速：在 GitHub Actions 点击 Run workflow：
-   - 留空 test_url：对当前 input.txt 里的源做测速和本地化。
-   - 填入你的线上订阅链接（如 https://kyomomo.top/xxx.json）：直接对线上所有源做全量测速体检，
-     只更新 status.md 体检报告，不覆盖 out.txt。
+TVBox 源私有化加工厂 + 一键测速提取 (input.txt -> out.txt / test_url -> picked.txt + status.md)
 """
 import concurrent.futures
 import copy
@@ -28,6 +21,7 @@ CDN_PREFIX = f"https://cdn.jsdmirror.com/gh/{REPO}@{BRANCH}/"
 
 INPUT_FILE = "input.txt"
 OUTPUT_FILE = "out.txt"
+PICKED_FILE = "picked.txt"
 STATUS_FILE = "status.md"
 ASSETS_DIR = "assets"
 TIMEOUT = 12
@@ -52,27 +46,27 @@ def strip_comments(text: str) -> str:
     return "\n".join(lines)
 
 
-def parse_input_sites(raw_text: str):
-    """兼容粘贴单条 {...}、多条 {...},{...},、带 "sites": [...] 或完整 JSON"""
+def parse_input_data(raw_text: str):
+    """兼容单条、多条、sites 数组或完整 JSON，返回 (sites_list, top_spider)"""
     text = strip_comments(raw_text).strip()
     if not text:
-        return []
+        return [], ""
 
     text = re.sub(r',\s*$', '', text)
     text = re.sub(r',\s*([\]}])', r'\1', text)
 
     if re.match(r'^"sites"\s*:', text):
         obj = json.loads("{" + text + "}")
-        return obj.get("sites", [])
+        return obj.get("sites", []), ""
 
     try:
         obj = json.loads(text)
         if isinstance(obj, dict):
             if "sites" in obj and isinstance(obj["sites"], list):
-                return obj["sites"]
-            return [obj]
+                return obj["sites"], str(obj.get("spider", "") or "")
+            return [obj], ""
         if isinstance(obj, list):
-            return obj
+            return obj, ""
     except json.JSONDecodeError:
         pass
 
@@ -80,8 +74,41 @@ def parse_input_sites(raw_text: str):
     wrapped = re.sub(r',\s*([\]}])', r'\1', wrapped)
     obj = json.loads(wrapped)
     if isinstance(obj, list):
-        return obj
+        return obj, ""
     raise ValueError("无法识别 JSON 格式，请检查括号或引号是否成对。")
+
+
+def resolve_relative_url(val: str, base_url: str) -> str:
+    """把 ./py/a.py 或 ./jar/spider.jar;md5;xxx 补全为完整绝对 URL"""
+    if not isinstance(val, str) or not val or not base_url:
+        return val
+    if val.startswith(("http://", "https://", "clan://", "csp_")):
+        return val
+    if val.startswith(("./", "../", "/")):
+        if ";md5;" in val:
+            path_part, md5_part = val.split(";md5;", 1)
+            return urllib.parse.urljoin(base_url, path_part) + ";md5;" + md5_part
+        return urllib.parse.urljoin(base_url, val)
+    return val
+
+
+def normalize_remote_site(orig: dict, base_url: str, top_spider: str) -> dict:
+    """将远程 JSON 中的单条站点补全为可独立粘贴的完整格式"""
+    site = copy.deepcopy(orig)
+    full_spider = resolve_relative_url(top_spider, base_url) if top_spider else ""
+
+    if "api" in site and isinstance(site["api"], str):
+        site["api"] = resolve_relative_url(site["api"], base_url)
+
+    if "ext" in site and isinstance(site["ext"], str):
+        site["ext"] = resolve_relative_url(site["ext"], base_url)
+
+    if "jar" in site and isinstance(site["jar"], str) and site["jar"]:
+        site["jar"] = resolve_relative_url(site["jar"], base_url)
+    elif full_spider and isinstance(site.get("api"), str) and site["api"].startswith("csp_"):
+        site["jar"] = full_spider
+
+    return site
 
 
 def safe_url(url: str) -> str:
@@ -101,7 +128,6 @@ def fetch_bytes(url: str, timeout: int = TIMEOUT):
 
 
 def probe_url(url: str, timeout: int = 10):
-    """测速探测单个 HTTP/HTTPS 接口，返回 (ok, ms, detail)"""
     t0 = time.time()
     try:
         req = urllib.request.Request(safe_url(url), headers=HEADERS)
@@ -114,7 +140,6 @@ def probe_url(url: str, timeout: int = 10):
             return False, ms, f"HTTP {status} 空响应"
     except urllib.error.HTTPError as e:
         ms = int((time.time() - t0) * 1000)
-        # 403/405 往往说明站点活着只是拦了默认 UA 或 GET
         if e.code in (403, 405):
             return True, ms, f"HTTP {e.code} (站活/有防爬)"
         return False, ms, f"HTTP {e.code}"
@@ -153,7 +178,6 @@ def should_localize_url(url: str) -> bool:
 
 
 def extract_host_from_script(rel_path: str):
-    """尝试从已下载的 .py/.js 脚本中提取主站域名，用于判断背后影视站是否存活"""
     if not rel_path or not os.path.exists(rel_path):
         return None
     try:
@@ -217,7 +241,6 @@ def localize_asset(raw_url: str, subdir: str, is_jar: bool = False):
 
 
 def speedtest_site(site: dict, local_script_path: str = None, localize_note: str = ""):
-    """对单条站点执行速度与存活探测"""
     name = str(site.get("name", site.get("key", "未知"))).replace("|", "｜")
     stype = site.get("type")
     api = site.get("api", "")
@@ -226,12 +249,10 @@ def speedtest_site(site: dict, local_script_path: str = None, localize_note: str
     probe_target = None
     target_kind = ""
 
-    # 1. type 0/1 资源站直接测 ?ac=list
     if stype in (0, 1) and isinstance(api, str) and api.startswith(("http://", "https://")):
         sep = "&" if "?" in api else "?"
         probe_target = f"{api}{sep}ac=list"
         target_kind = "资源接口"
-    # 2. ext 是字典且带 site/host 动态配置链接（如 AppDrama、看客）
     elif isinstance(ext, dict):
         for k in ("site", "host", "url"):
             v = ext.get(k)
@@ -239,23 +260,23 @@ def speedtest_site(site: dict, local_script_path: str = None, localize_note: str
                 probe_target = v
                 target_kind = f"动态配置({k})"
                 break
-    # 3. ext 是字符串 URL（如 CMS API 或外部规则）
     elif isinstance(ext, str) and ext.startswith(("http://", "https://")):
         probe_target = ext
         target_kind = "扩展接口"
-    # 4. 本地化后的 .py/.js 脚本，尝试提取里面的目标站点域名测速
+
     if not probe_target and local_script_path:
         extracted = extract_host_from_script(local_script_path)
         if extracted:
             probe_target = extracted
             target_kind = "脚本内目标站"
-    # 5. 如果 api 本身是外链（还没测目标站），至少测一下脚本链接本身
+
     if not probe_target and isinstance(api, str) and api.startswith(("http://", "https://")):
         probe_target = api
         target_kind = "脚本直链"
 
     if not probe_target:
         return {
+            "site": site,
             "name": name,
             "type": stype,
             "state": "builtin",
@@ -268,6 +289,7 @@ def speedtest_site(site: dict, local_script_path: str = None, localize_note: str
     ok, ms, detail = probe_url(probe_target)
     if not ok:
         return {
+            "site": site,
             "name": name,
             "type": stype,
             "state": "fail",
@@ -288,6 +310,7 @@ def speedtest_site(site: dict, local_script_path: str = None, localize_note: str
         state = "slow"
 
     return {
+        "site": site,
         "name": name,
         "type": stype,
         "state": state,
@@ -300,21 +323,22 @@ def speedtest_site(site: dict, local_script_path: str = None, localize_note: str
 
 def main():
     mode_online_only = bool(TEST_URL)
+    top_spider = ""
 
     if mode_online_only:
-        print(f"Online speedtest mode: fetching {TEST_URL}")
+        print(f"Online speedtest & extract mode: fetching {TEST_URL}")
         status, data, _ = fetch_bytes(TEST_URL, timeout=20)
         if status != 200:
             raise RuntimeError(f"拉取线上订阅失败: HTTP {status}")
         raw_text = data.decode("utf-8", errors="ignore")
-        sites = parse_input_sites(raw_text)
+        sites, top_spider = parse_input_data(raw_text)
     else:
         if not os.path.exists(INPUT_FILE):
             print(f"未找到 {INPUT_FILE}，跳过。")
             return
         with open(INPUT_FILE, "r", encoding="utf-8") as f:
             raw_text = f.read()
-        sites = parse_input_sites(raw_text)
+        sites, top_spider = parse_input_data(raw_text)
         if not sites:
             with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
                 f.write("")
@@ -326,7 +350,7 @@ def main():
     processed_items = []
 
     for orig in sites:
-        site = copy.deepcopy(orig)
+        site = normalize_remote_site(orig, TEST_URL, top_spider) if mode_online_only else copy.deepcopy(orig)
         stype = site.get("type")
         api = site.get("api", "")
         ext = site.get("ext")
@@ -384,11 +408,10 @@ def main():
                     local_script_path = rel_p
                 statuses.append("本仓资产")
             else:
-                statuses.append("线上测速")
+                statuses.append("已提取完整链接")
 
         processed_items.append((site, local_script_path, " / ".join(statuses)))
 
-    # 12 线程并发测速
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = [
@@ -405,19 +428,19 @@ def main():
 
     tz = timezone(timedelta(hours=8))
     now_str = datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S (北京时间)")
-    mode_title = f"线上全量测速 (`{TEST_URL}`)" if mode_online_only else "加工厂本地化 + 测速 (`input.txt` -> `out.txt`)"
+    mode_title = f"线上测速 + 提取 (`{TEST_URL}` -> `picked.txt`)" if mode_online_only else "加工厂本地化 + 测速 (`input.txt` -> `out.txt`)"
 
     report = [
         "# 🚦 TVBox 源测速与体检报告\n",
         f"- **运行模式**：{mode_title}",
         f"- **检测时间**：{now_str}",
         f"- **汇总统计**：总计 **{len(results)}** 条 ｜ ⚡🟢 正常 **{len(ok_fast)}** 条 ｜ 🟡 较慢 **{len(slow)}** 条 ｜ 🔴 失效/超时 **{len(failed)}** 条 ｜ ⚪ 内置爬虫 **{len(builtin)}** 条",
-        "> 注：测速节点位于 GitHub 海外机房，延迟数值用于横向对比快慢和排查死链；国内客户走 jsdmirror CDN 实际加载通常会更快。\n",
+        "> 提示：如果刚跑完线上测速，所有可用源已自动补全完整链接并按速度排好序写入根目录 **`picked.txt`**，直接去里面挑你想要的粘贴到 `input.txt` 即可本地化。\n",
     ]
 
     if failed:
         report.append("## 🔴 失效 / 超时源（建议排查或替换）\n")
-        report.append("| 站点名称 | 状态 | 耗时 | 探测结果 | 本地化状态 |")
+        report.append("| 站点名称 | 状态 | 耗时 | 探测结果 | 状态说明 |")
         report.append("| :--- | :--- | :--- | :--- | :--- |")
         for r in failed:
             report.append(f"| {r['name']} | {r['speed_label']} | {r['ms']}ms | {r['detail']} | {r['localize']} |")
@@ -425,7 +448,7 @@ def main():
 
     if ok_fast or slow:
         report.append("## ⚡ 正常可用源（按速度从快到慢排序）\n")
-        report.append("| 站点名称 | 评级 | 耗时 | 探测结果 | 本地化状态 |")
+        report.append("| 站点名称 | 评级 | 耗时 | 探测结果 | 状态说明 |")
         report.append("| :--- | :--- | :--- | :--- | :--- |")
         for r in ok_fast + slow:
             report.append(f"| {r['name']} | {r['speed_label']} | {r['ms']}ms | {r['detail']} | {r['localize']} |")
@@ -442,7 +465,33 @@ def main():
     with open(STATUS_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(report) + "\n")
 
-    if not mode_online_only:
+    if mode_online_only:
+        picked_lines = [
+            f"// 来源：{TEST_URL}",
+            f"// 提取时间：{now_str}",
+            "// 用法：挑你想要的几行，直接复制到 input.txt 保存，30秒后在 out.txt 拿本地化成品",
+            "",
+        ]
+        if ok_fast:
+            picked_lines.append("// ===== ⚡🟢 测速正常（按速度从快到慢） =====")
+            for r in ok_fast:
+                picked_lines.append(f"// {r['speed_label']} {r['ms']}ms | {r['name']}")
+                picked_lines.append("    " + json.dumps(r["site"], ensure_ascii=False) + ",")
+            picked_lines.append("")
+        if slow:
+            picked_lines.append("// ===== 🟡 较慢（>2000ms） =====")
+            for r in slow:
+                picked_lines.append(f"// {r['speed_label']} {r['ms']}ms | {r['name']}")
+                picked_lines.append("    " + json.dumps(r["site"], ensure_ascii=False) + ",")
+            picked_lines.append("")
+        if builtin:
+            picked_lines.append("// ===== ⚪ 内置爬虫（已自动补全 jar，需 App 实测） =====")
+            for r in builtin:
+                picked_lines.append("    " + json.dumps(r["site"], ensure_ascii=False) + ",")
+            picked_lines.append("")
+        with open(PICKED_FILE, "w", encoding="utf-8") as f:
+            f.write("\n".join(picked_lines) + "\n")
+    else:
         out_lines = [
             "    " + json.dumps(site, ensure_ascii=False) + ","
             for (site, _, _) in processed_items
