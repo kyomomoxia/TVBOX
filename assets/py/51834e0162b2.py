@@ -7,6 +7,10 @@
 #   2. homeContent 返回 filters 配置，使 TVBox 显示年份/排序筛选器
 #   3. categoryContent 继续使用 m=66 真正分类接口，避免内容重复
 #   4. 修复短剧/纪录片重复：移除重复纪录片，新增"直播"分类 (m=76)
+#   5. ★ 客户端版本 2.1.2 → 2.2.5（服务端已停用 2.1.2，会返回
+#      errno 4612「当前客户端版本已停用或未登记，请升级后重试」）
+#   6. ★ 补 boot 后重试：service=3 的接口要求本 session 已先完成 boot
+#      上报设备信息，否则返回 4612「…未登录…」
 # ============================================================
 import sys
 import json, os, re, time, zlib, base64, hashlib, hmac, secrets
@@ -425,7 +429,7 @@ class GuluClient:
 
     def boot(self):
         aid = self.android_id.decode()
-        device_info = pb_str(1, "咕噜咕噜") + pb_str(2, "2.1.2") \
+        device_info = pb_str(1, "咕噜咕噜") + pb_str(2, "2.2.5") \
                     + pb_str(3, "com.jymqfh.xee") + pb_str(4, aid) + pb_str(5, "212")
         device_state = pb_str(1, aid) + pb_var(2, 0) + pb_str(3, "11") \
                      + pb_str(4, "Pixel 4") + pb_str(5, "google/redfin/redfin:11/RQ3A.211001.001") \
@@ -787,7 +791,13 @@ class Spider(_BaseSpider):
     # ---------- 详情 ----------
     def detailContent(self, ids):
         c = _get(None)
-        vid = str(ids[0])
+        # TVBox 传入的是 dict（{"vod_id": ...}），但老版传 list，这里两种都兼容
+        if isinstance(ids, dict):
+            vid = str(ids.get("vod_id") or ids.get("id") or "")
+        elif isinstance(ids, (list, tuple)):
+            vid = str(ids[0]) if ids else ""
+        else:
+            vid = str(ids)
         # 直播详情直接返回
         if vid.startswith("live://"):
             return self._liveDetail(vid)
@@ -886,6 +896,47 @@ class Spider(_BaseSpider):
     def searchContent(self, key, quick, pg="1"):
         return self.searchContentPage(key, quick, pg)
 
+    # 主要分类 id（用于搜索兜底时翻页拉取）
+    _SEARCH_CATS = (9, 2, 12, 34, 41, 42, 35)
+
+    def _search_fallback(self, key, max_pages=2):
+        """列表接口(method 66)多页拉取 + 本地关键词过滤，作为原生搜索的兜底"""
+        c = _get(None)
+        if not c:
+            return []
+        kw = str(key).strip()
+        if not kw:
+            return []
+        out = []
+        seen = set()
+        for f1 in self._SEARCH_CATS:
+            for pg in range(1, max_pages + 1):
+                try:
+                    r = c.api(3, 66, pb_var(1, f1) + pb_var(2, pg))
+                except Exception:
+                    break
+                if not r or not r.get("payload"):
+                    break
+                try:
+                    lst = _vod_list_from_payload(r["payload"])
+                except Exception:
+                    break
+                if not lst:
+                    break
+                new = 0
+                for d in lst:
+                    vid = str(d.get("id") or "")
+                    if not vid or vid in seen:
+                        continue
+                    seen.add(vid)
+                    new += 1
+                    nm = d.get("name") or ""
+                    if kw in nm or kw in (d.get("remark_alt") or ""):
+                        out.append(self._item_to_home(d))
+                if new == 0:
+                    break
+        return out
+
     def searchContentPage(self, key, quick, pg="1"):
         c = _get(None)
         if not key:
@@ -930,6 +981,13 @@ class Spider(_BaseSpider):
             c._last_search = time.time()
 
         if not r or not r.get("payload") or len(r.get("payload", b"")) < 200:
+            # ★ 服务端原生搜索(method 61)偶发返回空 payload(6 字节)，
+            #   兜底：改用列表接口多页拉取 + 本地关键词过滤
+            fb = self._search_fallback(key)
+            if fb:
+                hasmore = 1 if len(fb) >= 10 else 0
+                return {"list": fb, "page": page, "pagecount": page + 1 if hasmore else page,
+                        "limit": len(fb), "total": len(fb)}
             return {"list": [], "page": page, "pagecount": page, "limit": 0, "total": 0}
 
         lst = _vod_list_from_payload(r["payload"])
