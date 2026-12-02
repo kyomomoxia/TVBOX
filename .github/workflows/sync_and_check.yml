@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       test_url:
-        description: '可选：填线上订阅链接(如 https://kyomomo.top/xxx.json)全量测速；留空则测 input.txt'
+        description: '可选：填线上订阅链接(如 https://kyomomo.top/xxx.json)全量测速并导出到 picked.txt；留空则加工 input.txt'
         required: false
         default: ''
 
@@ -33,11 +33,13 @@ jobs:
           TEST_URL: ${{ github.event.inputs.test_url }}
         run: python3 scripts/localize_and_check.py
 
-      - name: Commit localized assets, out.txt and status.md
+      - name: Commit localized assets, out.txt, picked.txt and status.md
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/ out.txt status.md
+          for f in assets out.txt picked.txt status.md; do
+            [ -e "$f" ] && git add "$f"
+          done
           if ! git diff --cached --quiet; then
             git commit -m "chore: update localized sources and speedtest report"
             git push
