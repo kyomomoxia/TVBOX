@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TVBox 源私有化加工厂 + 一键测速提取 (input.txt -> out.txt / test_url -> picked.txt + status.md)
+TVBox 源私有化加工厂 + 一键测速双份导出
 """
 import concurrent.futures
 import copy
@@ -21,7 +21,8 @@ CDN_PREFIX = f"https://cdn.jsdmirror.com/gh/{REPO}@{BRANCH}/"
 
 INPUT_FILE = "input.txt"
 OUTPUT_FILE = "out.txt"
-PICKED_FILE = "picked.txt"
+PICKED_RAW_FILE = "picked_raw.txt"
+PICKED_LOCAL_FILE = "picked_local.txt"
 STATUS_FILE = "status.md"
 ASSETS_DIR = "assets"
 TIMEOUT = 12
@@ -240,11 +241,11 @@ def localize_asset(raw_url: str, subdir: str, is_jar: bool = False):
         return None, None, f"拉取失败 ({type(e).__name__})"
 
 
-def speedtest_site(site: dict, local_script_path: str = None, localize_note: str = ""):
-    name = str(site.get("name", site.get("key", "未知"))).replace("|", "｜")
-    stype = site.get("type")
-    api = site.get("api", "")
-    ext = site.get("ext")
+def speedtest_site(raw_site: dict, local_site: dict, local_script_path: str = None, localize_note: str = ""):
+    name = str(local_site.get("name", local_site.get("key", "未知"))).replace("|", "｜")
+    stype = local_site.get("type")
+    api = local_site.get("api", "")
+    ext = local_site.get("ext")
 
     probe_target = None
     target_kind = ""
@@ -276,7 +277,8 @@ def speedtest_site(site: dict, local_script_path: str = None, localize_note: str
 
     if not probe_target:
         return {
-            "site": site,
+            "raw_site": raw_site,
+            "local_site": local_site,
             "name": name,
             "type": stype,
             "state": "builtin",
@@ -289,7 +291,8 @@ def speedtest_site(site: dict, local_script_path: str = None, localize_note: str
     ok, ms, detail = probe_url(probe_target)
     if not ok:
         return {
-            "site": site,
+            "raw_site": raw_site,
+            "local_site": local_site,
             "name": name,
             "type": stype,
             "state": "fail",
@@ -310,7 +313,8 @@ def speedtest_site(site: dict, local_script_path: str = None, localize_note: str
         state = "slow"
 
     return {
-        "site": site,
+        "raw_site": raw_site,
+        "local_site": local_site,
         "name": name,
         "type": stype,
         "state": state,
@@ -321,12 +325,40 @@ def speedtest_site(site: dict, local_script_path: str = None, localize_note: str
     }
 
 
+def write_picked_file(filepath: str, title: str, source_url: str, now_str: str, ok_fast, slow, builtin, site_key: str):
+    lines = [
+        f"// {title}",
+        f"// 来源：{source_url}",
+        f"// 提取时间：{now_str}",
+        "",
+    ]
+    if ok_fast:
+        lines.append("// ===== ⚡🟢 测速正常（按速度从快到慢） =====")
+        for r in ok_fast:
+            lines.append(f"// {r['speed_label']} {r['ms']}ms | {r['name']}")
+            lines.append("    " + json.dumps(r[site_key], ensure_ascii=False) + ",")
+        lines.append("")
+    if slow:
+        lines.append("// ===== 🟡 较慢（>2000ms） =====")
+        for r in slow:
+            lines.append(f"// {r['speed_label']} {r['ms']}ms | {r['name']}")
+            lines.append("    " + json.dumps(r[site_key], ensure_ascii=False) + ",")
+        lines.append("")
+    if builtin:
+        lines.append("// ===== ⚪ 内置爬虫（需在影视仓 App 内实测） =====")
+        for r in builtin:
+            lines.append("    " + json.dumps(r[site_key], ensure_ascii=False) + ",")
+        lines.append("")
+    with open(filepath, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def main():
-    mode_online_only = bool(TEST_URL)
+    mode_online = bool(TEST_URL)
     top_spider = ""
 
-    if mode_online_only:
-        print(f"Online speedtest & extract mode: fetching {TEST_URL}")
+    if mode_online:
+        print(f"Online speedtest + dual-export mode: fetching {TEST_URL}")
         status, data, _ = fetch_bytes(TEST_URL, timeout=20)
         if status != 200:
             raise RuntimeError(f"拉取线上订阅失败: HTTP {status}")
@@ -350,73 +382,64 @@ def main():
     processed_items = []
 
     for orig in sites:
-        site = normalize_remote_site(orig, TEST_URL, top_spider) if mode_online_only else copy.deepcopy(orig)
-        stype = site.get("type")
-        api = site.get("api", "")
-        ext = site.get("ext")
+        raw_site = normalize_remote_site(orig, TEST_URL, top_spider) if mode_online else copy.deepcopy(orig)
+        local_site = copy.deepcopy(raw_site)
+        stype = local_site.get("type")
+        api = local_site.get("api", "")
+        ext = local_site.get("ext")
         statuses = []
         local_script_path = None
 
-        if not mode_online_only:
-            if "jar" in site and site["jar"]:
-                orig_jar = site["jar"]
-                if orig_jar in url_map:
-                    site["jar"] = url_map[orig_jar]
-                    statuses.append("JAR复用")
-                else:
-                    new_url, _, st = localize_asset(orig_jar, "jar", is_jar=True)
-                    if new_url:
-                        url_map[orig_jar] = new_url
-                        site["jar"] = new_url
-                    statuses.append(f"JAR:{st}")
-
-            if stype == 3 and should_localize_url(api):
-                sub = "py" if api.lower().endswith(".py") else "js"
-                if api in url_map:
-                    site["api"] = url_map[api]
-                    local_script_path = local_path_map.get(api)
-                    statuses.append(f"{sub.upper()}复用")
-                else:
-                    new_url, rel_p, st = localize_asset(api, sub, is_jar=False)
-                    if new_url:
-                        url_map[api] = new_url
-                        local_path_map[api] = rel_p
-                        site["api"] = new_url
-                        local_script_path = rel_p
-                    statuses.append(f"{sub.upper()}:{st}")
-            elif isinstance(api, str) and REPO.lower() in api.lower() and "/assets/" in api.lower():
-                idx = api.lower().find("/assets/")
-                rel_p = api[idx + 1:].split(";md5;")[0]
-                if os.path.exists(rel_p):
-                    local_script_path = rel_p
-                statuses.append("已本地化")
-
-            if isinstance(ext, str) and should_localize_url(ext):
-                if ext in url_map:
-                    site["ext"] = url_map[ext]
-                else:
-                    new_url, _, st = localize_asset(ext, "ext", is_jar=False)
-                    if new_url:
-                        url_map[ext] = new_url
-                        site["ext"] = new_url
-                    statuses.append(f"EXT:{st}")
-        else:
-            if isinstance(api, str) and REPO.lower() in api.lower() and "/assets/" in api.lower():
-                idx = api.lower().find("/assets/")
-                rel_p = api[idx + 1:].split(";md5;")[0]
-                if os.path.exists(rel_p):
-                    local_script_path = rel_p
-                statuses.append("本仓资产")
+        if "jar" in local_site and local_site["jar"]:
+            orig_jar = local_site["jar"]
+            if orig_jar in url_map:
+                local_site["jar"] = url_map[orig_jar]
+                statuses.append("JAR复用")
             else:
-                statuses.append("已提取完整链接")
+                new_url, _, st = localize_asset(orig_jar, "jar", is_jar=True)
+                if new_url:
+                    url_map[orig_jar] = new_url
+                    local_site["jar"] = new_url
+                statuses.append(f"JAR:{st}")
 
-        processed_items.append((site, local_script_path, " / ".join(statuses)))
+        if stype == 3 and should_localize_url(api):
+            sub = "py" if api.lower().endswith(".py") else "js"
+            if api in url_map:
+                local_site["api"] = url_map[api]
+                local_script_path = local_path_map.get(api)
+                statuses.append(f"{sub.upper()}复用")
+            else:
+                new_url, rel_p, st = localize_asset(api, sub, is_jar=False)
+                if new_url:
+                    url_map[api] = new_url
+                    local_path_map[api] = rel_p
+                    local_site["api"] = new_url
+                    local_script_path = rel_p
+                statuses.append(f"{sub.upper()}:{st}")
+        elif isinstance(api, str) and REPO.lower() in api.lower() and "/assets/" in api.lower():
+            idx = api.lower().find("/assets/")
+            rel_p = api[idx + 1:].split(";md5;")[0]
+            if os.path.exists(rel_p):
+                local_script_path = rel_p
+            statuses.append("已本地化")
+
+        if isinstance(ext, str) and should_localize_url(ext):
+            if ext in url_map:
+                local_site["ext"] = url_map[ext]
+            else:
+                new_url, _, st = localize_asset(ext, "ext", is_jar=False)
+                if new_url:
+                    url_map[ext] = new_url
+                    local_site["ext"] = new_url
+                statuses.append(f"EXT:{st}")
+
+        processed_items.append((raw_site, local_site, local_script_path, " / ".join(statuses)))
 
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = [
-            executor.submit(speedtest_site, site, lp, note)
-            for (site, lp, note) in processed_items
+            executor.submit(speedtest_site, raw_s, loc_s, lp, note)
+            for (raw_s, loc_s, lp, note) in processed_items
         ]
         for fut in concurrent.futures.as_completed(futures):
             results.append(fut.result())
@@ -428,19 +451,19 @@ def main():
 
     tz = timezone(timedelta(hours=8))
     now_str = datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S (北京时间)")
-    mode_title = f"线上测速 + 提取 (`{TEST_URL}` -> `picked.txt`)" if mode_online_only else "加工厂本地化 + 测速 (`input.txt` -> `out.txt`)"
+    mode_title = "线上测速 + 双份导出 (`picked_raw.txt` 原版 / `picked_local.txt` 加工版)" if mode_online else "加工厂本地化 + 测速 (`input.txt` -> `out.txt`)"
 
     report = [
         "# 🚦 TVBox 源测速与体检报告\n",
         f"- **运行模式**：{mode_title}",
         f"- **检测时间**：{now_str}",
         f"- **汇总统计**：总计 **{len(results)}** 条 ｜ ⚡🟢 正常 **{len(ok_fast)}** 条 ｜ 🟡 较慢 **{len(slow)}** 条 ｜ 🔴 失效/超时 **{len(failed)}** 条 ｜ ⚪ 内置爬虫 **{len(builtin)}** 条",
-        "> 提示：如果刚跑完线上测速，所有可用源已自动补全完整链接并按速度排好序写入根目录 **`picked.txt`**，直接去里面挑你想要的粘贴到 `input.txt` 即可本地化。\n",
+        "> 提示：线上测速完成后，根目录会同时生成两份按速度排好序的文件：**`picked_local.txt`**（已本地化，可直接粘进 kyomomo.top）和 **`picked_raw.txt`**（保留原链接，方便留底对比）。\n",
     ]
 
     if failed:
         report.append("## 🔴 失效 / 超时源（建议排查或替换）\n")
-        report.append("| 站点名称 | 状态 | 耗时 | 探测结果 | 状态说明 |")
+        report.append("| 站点名称 | 状态 | 耗时 | 探测结果 | 本地化状态 |")
         report.append("| :--- | :--- | :--- | :--- | :--- |")
         for r in failed:
             report.append(f"| {r['name']} | {r['speed_label']} | {r['ms']}ms | {r['detail']} | {r['localize']} |")
@@ -448,7 +471,7 @@ def main():
 
     if ok_fast or slow:
         report.append("## ⚡ 正常可用源（按速度从快到慢排序）\n")
-        report.append("| 站点名称 | 评级 | 耗时 | 探测结果 | 状态说明 |")
+        report.append("| 站点名称 | 评级 | 耗时 | 探测结果 | 本地化状态 |")
         report.append("| :--- | :--- | :--- | :--- | :--- |")
         for r in ok_fast + slow:
             report.append(f"| {r['name']} | {r['speed_label']} | {r['ms']}ms | {r['detail']} | {r['localize']} |")
@@ -465,36 +488,21 @@ def main():
     with open(STATUS_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(report) + "\n")
 
-    if mode_online_only:
-        picked_lines = [
-            f"// 来源：{TEST_URL}",
-            f"// 提取时间：{now_str}",
-            "// 用法：挑你想要的几行，直接复制到 input.txt 保存，30秒后在 out.txt 拿本地化成品",
-            "",
-        ]
-        if ok_fast:
-            picked_lines.append("// ===== ⚡🟢 测速正常（按速度从快到慢） =====")
-            for r in ok_fast:
-                picked_lines.append(f"// {r['speed_label']} {r['ms']}ms | {r['name']}")
-                picked_lines.append("    " + json.dumps(r["site"], ensure_ascii=False) + ",")
-            picked_lines.append("")
-        if slow:
-            picked_lines.append("// ===== 🟡 较慢（>2000ms） =====")
-            for r in slow:
-                picked_lines.append(f"// {r['speed_label']} {r['ms']}ms | {r['name']}")
-                picked_lines.append("    " + json.dumps(r["site"], ensure_ascii=False) + ",")
-            picked_lines.append("")
-        if builtin:
-            picked_lines.append("// ===== ⚪ 内置爬虫（已自动补全 jar，需 App 实测） =====")
-            for r in builtin:
-                picked_lines.append("    " + json.dumps(r["site"], ensure_ascii=False) + ",")
-            picked_lines.append("")
-        with open(PICKED_FILE, "w", encoding="utf-8") as f:
-            f.write("\n".join(picked_lines) + "\n")
+    if mode_online:
+        write_picked_file(
+            PICKED_RAW_FILE,
+            "原版源（保留原仓库完整链接，已过滤失效源）",
+            TEST_URL, now_str, ok_fast, slow, builtin, "raw_site",
+        )
+        write_picked_file(
+            PICKED_LOCAL_FILE,
+            "加工后成品源（已存入本仓 assets/ 并换国内 CDN，可直接复制粘进 kyomomo.top）",
+            TEST_URL, now_str, ok_fast, slow, builtin, "local_site",
+        )
     else:
         out_lines = [
-            "    " + json.dumps(site, ensure_ascii=False) + ","
-            for (site, _, _) in processed_items
+            "    " + json.dumps(loc_s, ensure_ascii=False) + ","
+            for (_, loc_s, _, _) in processed_items
         ]
         with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
             f.write("\n".join(out_lines) + "\n")
