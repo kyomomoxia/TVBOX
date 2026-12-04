@@ -1,122 +1,37 @@
 // 原版源（保留原仓库完整链接，已过滤失效源）
-// 来源：https://clun.top/box.json
-// 提取时间：2026-12-04 16:28:21 (北京时间)
+// 来源：https://clun.top/aa.json
+// 提取时间：2026-12-04 17:04:21 (北京时间)
 
 // ===== ⚡🟢 测速正常（按速度从快到慢） =====
-// ⚡ 极快 63ms | KTV歌厅
-    {"key": "js_KTV歌厅", "name": "KTV歌厅", "type": 3, "api": "https://clun.top/lib/drpy2.min.js", "searchable": 1, "quickSearch": 1, "filterable": 1, "order_num": 0, "ext": "https://clun.top/js/drpy2.js"},
-// ⚡ 极快 111ms | 索尼 ｜ 采集 
-    {"key": "索尼", "name": "索尼 | 采集 ", "type": 1, "api": "https://suoniapi.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
-// ⚡ 极快 162ms | 金鹰 ｜ 采集
-    {"key": "金鹰", "name": "金鹰 | 采集", "type": 1, "api": "https://jyzyapi.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
-// ⚡ 极快 163ms | 黑木耳 ｜ 采集
-    {"key": "黑木耳", "name": "黑木耳 | 采集", "type": 1, "api": "https://json02.heimuer.xyz/api.php/provide/vod/", "quickSearch": 1},
-// ⚡ 极快 167ms | 枫叶[py]
-    {"key": "py_maple", "name": "枫叶[py]", "type": 3, "api": "https://clun.top/py/maple.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "ext": {}},
-// ⚡ 极快 177ms | 袋鼠影视[py]
-    {"key": "py_dsystv", "name": "袋鼠影视[py]", "type": 3, "api": "https://clun.top/py/dsystv.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "ext": {"host": "https://dsystv.com"}},
-// ⚡ 极快 193ms | 欧乐影院[py]
-    {"key": "py_oule", "name": "欧乐影院[py]", "type": 3, "api": "https://clun.top/py/oule.py", "searchable": 1, "quickSearch": 1, "changeable": 1},
-// ⚡ 极快 201ms | apple[js]
-    {"key": "apple", "name": "apple[js]", "type": 3, "api": "https://clun.top/js/apple.js"},
-// ⚡ 极快 221ms | 新浪 ｜ 采集
-    {"key": "新浪", "name": "新浪 | 采集", "type": 1, "api": "https://api.xinlangapi.com/xinlangapi.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
-// ⚡ 极快 225ms | 奇优影视[py]
-    {"key": "py_qiyoudy", "name": "奇优影视[py]", "type": 3, "api": "https://clun.top/py/qiyoudy.py", "searchable": 1, "quickSearch": 0, "filterable": 1},
-// ⚡ 极快 235ms | PPnix[py]
-    {"key": "py_ppnix", "name": "PPnix[py]", "type": 3, "api": "https://clun.top/py/ppnix.py"},
-// ⚡ 极快 247ms | 布布追剧[py]
-    {"key": "py_bubuzhuiju", "name": "布布追剧[py]", "type": 3, "api": "https://clun.top/py/bubuzhuiju.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 268ms | 多多影视[py]
-    {"key": "py_duoduo", "name": "多多影视[py]", "type": 3, "api": "https://clun.top/py/duoduo.py", "searchable": 1, "quickSearch": 1, "changeable": 1},
-// ⚡ 极快 284ms | ikun ｜ 采集
-    {"key": "ikun", "name": "ikun | 采集", "type": 1, "api": "https://ikunzyapi.com/api.php/provide/vod/", "playerType": 1, "searchable": 1, "changeable": 1},
-// ⚡ 极快 354ms | MiFun｜动漫
-    {"key": "py_mifun", "name": "MiFun｜动漫", "type": 3, "api": "https://clun.top/py/mifun.py", "quickSearch": 1, "filterable": 1, "playerType": 2},
-// ⚡ 极快 375ms | 无尽 ｜ 采集
-    {"key": "无尽", "name": "无尽 | 采集", "type": 1, "api": "https://api.wujinapi.net/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
-// ⚡ 极快 388ms | 4KAV[py]
-    {"key": "py_4KAV", "name": "4KAV[py]", "type": 3, "api": "https://clun.top/py/4KAV.py", "quickSearch": 1, "searchable": 1, "filterable": 1},
-// ⚡ 极快 390ms | 樱花 ｜ 采集
-    {"key": "樱花", "name": "樱花 | 采集", "type": 1, "api": "https://m3u8.apiyhzy.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1},
-// ⚡ 极快 396ms | 奇优动漫[py]
-    {"key": "py_奇优动漫", "name": "奇优动漫[py]", "type": 3, "api": "https://clun.top/py/奇优动漫.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "order_num": 5, "ext": ""},
-// ⚡ 极快 406ms | 番茄动漫[py]
-    {"key": "py_fqdm", "name": "番茄动漫[py]", "type": 3, "api": "https://clun.top/py/fqdm.py", "playerType": 2},
-// ⚡ 极快 538ms | 天堂 ｜ 采集
-    {"key": "电影天堂", "name": "天堂 | 采集", "type": 1, "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/", "searchable": 1, "quickSearch": 0, "filterable": 0, "changeable": 0},
-// ⚡ 极快 542ms | 华视[py]
-    {"key": "py_huavod", "name": "华视[py]", "type": 3, "api": "https://clun.top/py/huavod.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 552ms | 剧踪[py]
-    {"key": "py_juzong", "name": "剧踪[py]", "type": 3, "api": "https://clun.top/py/juzong.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 565ms | 影视天堂[py]
-    {"key": "py_ysttv", "name": "影视天堂[py]", "type": 3, "api": "https://clun.top/py/ysttv.py", "searchable": 1, "quickSearch": 0, "filterable": 1, "ext": {"host": "https://ysttv.com", "pageFmt": "", "searchFmt": ""}},
-// 🟢 流畅 629ms | 暴風 ｜ 采集
-    {"key": "暴風", "name": "暴風 | 采集", "type": 1, "api": "https://bfzyapi.com/api.php/provide/vod/", "searchable": 1, "changeable": 1},
-// 🟢 流畅 655ms | 旺旺 ｜ 采集
-    {"key": "旺旺", "name": "旺旺 | 采集", "type": 1, "api": "https://api.wwzy.tv/api.php/provide/vod/", "playerType": 1, "searchable": 1, "changeable": 1},
-// 🟢 流畅 667ms | 片库[py]
-    {"key": "py_pianku4k", "name": "片库[py]", "type": 3, "api": "https://clun.top/py/pianku4k.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 684ms | 速播 ｜ 采集
-    {"key": "速播", "name": "速播 | 采集", "type": 1, "api": "https://subocaiji.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
-// 🟢 流畅 762ms | 河豚[py]
-    {"key": "py_pufferfish", "name": "河豚[py]", "type": 3, "api": "https://clun.top/py/pufferfish.py"},
-// 🟢 流畅 803ms | 云速影视[py]
-    {"key": "py_云速", "name": "云速影视[py]", "type": 3, "api": "https://clun.top/py/云速影视.py", "quickSearch": 1, "filterable": 1, "playerType": 2},
-// 🟢 流畅 845ms | 优质 ｜ 采集
-    {"key": "优质", "name": "优质 | 采集", "type": 1, "api": "https://api.yyzy-tv.vip/inc/apijson.php", "quickSearch": 1, "searchable": 1, "changeable": 1},
-// 🟢 流畅 869ms | 非凡 ｜ 采集
-    {"key": "非凡", "name": "非凡 | 采集", "type": 1, "api": "https://cj.ffzyapi.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
-// 🟢 流畅 945ms | 高清电影[py]
-    {"key": "py_高清电影", "name": "高清电影[py]", "type": 3, "api": "https://clun.top/py/高清电影.py"},
-// 🟢 流畅 986ms | 艾旦 ｜ 采集
-    {"key": "艾旦", "name": "艾旦 | 采集", "type": 1, "ext": {"proxy": "proxy"}, "api": "https://www.lovedan.net/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
-// 🟢 流畅 1043ms | 红果[py]
-    {"key": "py_hongguo", "name": "红果[py]", "type": 3, "api": "https://clun.top/py/hongguo.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 1162ms | 歪比巴卜[py]
-    {"key": "py_wbbb", "name": "歪比巴卜[py]", "type": 3, "api": "https://clun.top/py/wbbb.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 1243ms | 量子 ｜ 采集
-    {"key": "量子", "name": "量子 | 采集", "type": 1, "api": "https://cj.lziapi.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
-// 🟢 流畅 1252ms | 樱花｜动漫
-    {"key": "py_yinhuaone", "name": "樱花｜动漫", "type": 3, "api": "https://clun.top/py/yinhuaone.py", "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 1371ms | 360 ｜ 采集
-    {"key": "360", "name": "360 | 采集", "type": 1, "api": "https://360zy.com/api.php/provide/vod/", "searchable": 1, "changeable": 1},
-// 🟢 流畅 1397ms | LIBVIO[py]
-    {"key": "py_libvio", "name": "LIBVIO[py]", "type": 3, "api": "https://clun.top/py/libvio.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 1398ms | 瓜子[py]
-    {"key": "py_guazi", "name": "瓜子[py]", "type": 3, "api": "https://clun.top/py/guazi.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "ext": {}},
-// 🟢 流畅 1526ms | 荐片[js]
-    {"key": "荐片", "name": "荐片[js]", "type": 3, "api": "https://clun.top/js/荐片.js"},
-// 🟢 流畅 1579ms | 可可追剧[py]
-    {"key": "py_kkys", "name": "可可追剧[py]", "type": 3, "api": "https://clun.top/py/kkys.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 1754ms | 如意[py]
-    {"key": "py_Asyouwish", "name": "如意[py]", "type": 3, "api": "https://clun.top/py/ruyishipin.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
-
-// ===== 🟡 较慢（>2000ms） =====
-// 🟡 较慢 2033ms | 创享 ｜ 采集
-    {"key": "创享", "name": "创享 | 采集", "type": 1, "api": "https://ys.cxkjg.cn/api/provide/vod/"},
-// 🟡 较慢 2181ms | 聚合短剧[js]
-    {"key": "聚合短剧", "name": "聚合短剧[js]", "type": 3, "api": "https://clun.top/js/聚合短剧.js", "style": {"type": "rect", "ratio": 1.33}, "changeable": 1},
-// 🟡 较慢 2940ms | 粤漫动漫[py]
-    {"key": "py_粤漫动漫", "name": "粤漫动漫[py]", "type": 3, "api": "https://clun.top/py/粤漫.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "order_num": 5, "ext": ""},
-// 🟡 较慢 2993ms | 苹果[py]
-    {"key": "py_apples", "name": "苹果[py]", "type": 3, "api": "https://clun.top/py/apples.py"},
-// 🟡 较慢 3344ms | 爱瓜TV[py]
-    {"key": "py_aigua", "name": "爱瓜TV[py]", "type": 3, "api": "https://clun.top/py/aigua.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "order_num": 5, "ext": ""},
-// 🟡 较慢 3477ms | 金牌影院[py]
-    {"key": "py_金牌影院", "name": "金牌影院[py]", "type": 3, "searchable": 1, "quickSearch": 1, "filterable": 1, "api": "https://clun.top/py/goldmedal.py", "order_num": 5, "ext": ""},
-// 🟡 较慢 3703ms | 界影视[py]
-    {"key": "py_jieyingshi", "name": "界影视[py]", "type": 3, "api": "https://clun.top/py/jieyingshi.py", "searchable": 1, "quickSearch": 0, "filterable": 0, "changeable": 0},
-// 🟡 较慢 3871ms | 金牌[js]
-    {"key": "金牌影院", "name": "金牌[js]", "type": 3, "api": "https://clun.top/js/金牌影视.js"},
+// 🟢 流畅 738ms | CCTV
+    {"key": "cctv", "name": "CCTV", "type": 1, "api": "https://zhangqun19.serv00.net/cctv.php", "style": {"type": "rect", "ratio": 1.33}, "changeable": 1},
 
 // ===== ⚪ 内置爬虫（需在影视仓 App 内实测） =====
-    {"key": "1", "name": "--- 1 ---"},
-    {"key": "2", "name": "--- 2 ---"},
-    {"key": "3", "name": "--- 3 ---"},
-    {"key": "4", "name": "--- 4 ---"},
-    {"key": "5", "name": "--- 5 ---"},
-    {"key": "6", "name": "--- 6 ---"},
-    {"key": "7", "name": "--- 7 ---"},
-    {"key": "8", "name": "--- 8 ---"},
+    {"key": "哔哩so", "name": "哔哩哔哩", "type": 3, "api": "csp_ProxySpider", "changeable": 1, "ext": {"class": "Bilibili", "ext": "./lib/bilibili.json"}, "style": {"type": "rect", "ratio": 1.33}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "HuyaLive", "name": "虎牙直播", "type": 3, "api": "csp_ProxySpider", "searchable": 0, "quickSearch": 0, "filterable": 0, "ext": {"class": "HuyaLive"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "网页工具", "name": "网页工具", "type": 3, "api": "csp_ProxySpider", "searchable": 1, "quickSearch": 1, "style": {"type": "rect", "ratio": 1.33}, "ext": {"class": "Yt"}, "filterable": 1, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "油管webjartv", "name": "油管网页", "type": 3, "api": "csp_ProxySpider", "searchable": 1, "quickSearch": 1, "ext": {"class": "YoutubeSpidertv", "ext": "./lib/yt2.json"}, "style": {"type": "rect", "ratio": 1.33}, "filterable": 1, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "csp_Dybjt", "name": "动态背景t", "type": 3, "api": "csp_ProxySpider", "searchable": 0, "quickSearch": 0, "filterable": 0, "ext": {"class": "Dybjt", "title_scale": 1.0, "font_scale": 1.0, "tmdb_key": "d7040155454e7fdf547c4d889ebbcca7"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "音乐实验", "name": "音乐实验", "type": 3, "api": "csp_ProxySpider", "style": {"type": "rect", "ratio": 1.33}, "changeable": 1, "ext": {"class": "AiTingSpider"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "阅读助手", "name": "阅读助手", "type": 3, "api": "csp_ProxySpider", "style": {"type": "rect", "ratio": 1.33}, "changeable": 1, "ext": {"class": "ReaderHelper"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "捡的音乐新", "name": "捡的音乐", "type": 3, "api": "csp_ProxySpider", "searchable": 1, "quickSearch": 1, "style": {"type": "rect", "ratio": 1.33}, "ext": {"class": "Music1", "ext": "./lib/jdyy.json"}, "filterable": 1, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "爱瓜实验", "name": "爱瓜实验", "type": 3, "api": "csp_ProxySpider", "searchable": 1, "quickSearch": 0, "ext": {"class": "AiguaTV"}, "filterable": 1, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "csp_Dybj", "name": "动态背景", "type": 3, "api": "csp_ProxySpider", "searchable": 0, "quickSearch": 0, "filterable": 0, "ext": {"class": "Dybj", "ext": "1"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "阅读源so", "name": "阅读资源", "type": 3, "api": "csp_ProxySpider", "ext": {"class": "Lego", "ext": "./lib/sources.json"}, "style": {"type": "rect", "ratio": 1.33}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "采集全集", "name": "采集全集", "type": 3, "api": "csp_ProxySpider", "style": {"type": "rect", "ratio": 1.33}, "changeable": 1, "ext": {"class": "CJJH", "ext": "./lib/cj.json"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "油管so", "name": "油管 | SO", "type": 3, "api": "csp_ProxySpider", "searchable": 1, "quickSearch": 1, "ext": {"class": "Ytdl", "ext": {"youtube_txt": "./lib/yt2.json"}, "style": {"type": "rect", "ratio": 1.33}}, "filterable": 1, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "youtube_jar", "name": "油管 | Jar", "type": 3, "api": "csp_Youtube", "jar": "https://clun.top/jar/yt_Shawn.jar", "style": {"type": "rect", "ratio": 1.5}, "ext": {"json": "./lib/yt2.json", "lang": "zh-CN", "region": "US"}},
+    {"key": "七猫小说", "name": "七猫小说", "type": 3, "api": "csp_ProxySpider", "style": {"type": "rect", "ratio": 1.33}, "changeable": 1, "ext": {"class": "NovelReader"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "终端窗口", "name": "终端窗口", "type": 3, "api": "csp_ProxySpider", "searchable": 1, "quickSearch": 1, "filterable": 1, "ext": {"class": "PureTermuxSpider"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "exp_ai", "name": "AI 平台", "type": 3, "api": "csp_ProxySpider", "searchable": 0, "changeable": 0, "ext": {"class": "Ai"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "红果短剧", "name": "红果", "type": 3, "api": "csp_ProxySpider", "searchable": 1, "quickSearch": 1, "style": {"type": "rect", "ratio": 1.33}, "ext": {"class": "Hgtv"}, "filterable": 1, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "本地小说so", "name": "本地小说", "type": 3, "api": "csp_ProxySpider", "changeable": 1, "style": {"type": "rect", "ratio": 1.33}, "ext": {"class": "NovelBd"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "华人so", "name": "华人视频", "type": 3, "api": "csp_ProxySpider", "searchable": 1, "quickSearch": 1, "style": {"type": "rect", "ratio": 1.33}, "ext": {"class": "Hua"}, "filterable": 1, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "TxtLiveList", "name": "虎牙合集", "type": 3, "api": "csp_ProxySpider", "searchable": 0, "quickSearch": 0, "filterable": 0, "ext": {"class": "TxtLiveSpider", "ext": "./lib/虎牙全集.txt"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "三三小说", "name": "三三小说", "type": 3, "api": "csp_ProxySpider", "style": {"type": "rect", "ratio": 1.33}, "changeable": 1, "ext": {"class": "SanSanNovel"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "本地服务管理", "name": "服务管理", "type": 3, "api": "csp_ProxySpider", "ext": "ServerManager", "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "听书so", "name": "听书达人", "type": 3, "api": "csp_ProxySpider", "style": {"type": "rect", "ratio": 1.33}, "ext": {"class": "TingShu"}, "changeable": 1, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "运行", "name": "运行模块", "type": 3, "api": "csp_ProxySpider", "searchable": 1, "quickSearch": 1, "filterable": 1, "ext": {"class": "PureTermuxSpider", "json": "./lib/xl.json"}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "UI模块", "name": "管理模块", "type": 3, "api": "csp_ProxySpider", "searchable": 1, "quickSearch": 1, "filterable": 1, "ext": {"class": "Ui", "ext": {"tmdb_key": "d7040155454e7fdf547c4d889ebbcca7", "theme": "emerald"}}, "jar": "https://clun.top/jar/pro.jar"},
+    {"key": "exp_ui", "name": "实验替代UI源", "type": 3, "api": "csp_ProxySpider", "searchable": 0, "changeable": 0, "ext": {"class": "ExperimentUiSpider"}, "jar": "https://clun.top/jar/pro.jar"},
 
