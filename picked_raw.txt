@@ -1,4 +1,26 @@
 // 原版源（保留原仓库完整链接，已过滤失效源与 R18）
-// 来源：https://ikunzyapi.com/api.php/provide/vod
-// 提取时间：2026-12-04 17:33:11 (北京时间)
+// 来源：https://raw.githubusercontent.com/25175/tvyuan/master/tvbox.json
+// 提取时间：2026-12-04 17:37:13 (北京时间)
+
+// ===== ⚡🟢 测速正常（按速度从快到慢） =====
+// ⚡ 极快 166ms | [2421KB/s｜3217ms｜稳] 🌼金鹰┃资源🌼
+    {"key": "🌼金鹰┃资源🌼", "name": "[2421KB/s|3217ms|稳] 🌼金鹰┃资源🌼", "type": 1, "api": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json", "searchable": 1, "quickSearch": 1, "filterable": 0},
+// ⚡ 极快 231ms | [1864KB/s｜763ms｜稳] 鸡坤 ｜ 采集
+    {"key": "鸡坤 | 采集", "name": "[1864KB/s|763ms|稳] 鸡坤 | 采集", "type": 1, "api": "https://jkunzyapi.com/api.php/provide/vod/", "searchable": 1, "quickSearch": 1, "filterable": 0},
+// ⚡ 极快 334ms | [2254KB/s｜802ms｜稳] 👖裤佬丨采集
+    {"key": "👖裤佬丨采集", "name": "[2254KB/s|802ms|稳] 👖裤佬丨采集", "type": 1, "api": "https://api.wsyzy.net/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 0},
+// ⚡ 极快 444ms | [2478KB/s｜554ms｜稳] 白嫖资源(已修复)
+    {"key": "白嫖资源(已修复)", "name": "[2478KB/s|554ms|稳] 白嫖资源(已修复)", "type": 0, "api": "https://www.kxgav.com/api/xml.php", "searchable": 1, "quickSearch": 1, "filterable": 0},
+// 🟢 流畅 1044ms | [1906KB/s｜977ms｜稳] 奶香 ｜ 采集
+    {"key": "奶香 | 采集", "name": "[1906KB/s|977ms|稳] 奶香 | 采集", "type": 1, "api": "https://naixxzy.com/api.php/provide/vod/", "searchable": 1, "quickSearch": 1, "filterable": 0},
+// 🟢 流畅 1355ms | [1873KB/s｜208ms｜稳] 茅台资源
+    {"key": "茅台资源", "name": "[1873KB/s|208ms|稳] 茅台资源", "type": 1, "api": "https://caiji.maotaizy.cc/api.php/provide/vod/?ac=list", "searchable": 1, "quickSearch": 1, "filterable": 0},
+// 🟢 流畅 1419ms | [526KB/s｜4052ms｜稳] 360┃直连
+    {"key": "360┃直连", "name": "[526KB/s|4052ms|稳] 360┃直连", "type": 1, "api": "https://360zy.com/api.php/provide/vod/", "searchable": 1, "quickSearch": 1, "filterable": 0},
+// 🟢 流畅 1423ms | [517KB/s｜1911ms｜稳] 360资源
+    {"key": "360资源", "name": "[517KB/s|1911ms|稳] 360资源", "type": 1, "api": "https://360zy.com/api.php/provide/vod/?ac=list", "searchable": 1, "quickSearch": 1, "filterable": 0},
+// 🟢 流畅 1437ms | [584KB/s｜2281ms｜稳] 360
+    {"key": "360", "name": "[584KB/s|2281ms|稳] 360", "type": 1, "api": "https://360zy.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 0},
+// 🟢 流畅 1511ms | [453KB/s｜7507ms｜中] 🦚360┃采集
+    {"key": "🦚360┃采集", "name": "[453KB/s|7507ms|中] 🦚360┃采集", "type": 1, "api": "https://360zy.com/api.php/provide/vod?", "searchable": 1, "quickSearch": 1, "filterable": 0},
 
