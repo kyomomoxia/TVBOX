@@ -1,26 +1,122 @@
 // 加工后成品源（已存入本仓 assets/ 并换国内 CDN，可直接复制粘进 kyomomo.top）
-// 来源：https://raw.githubusercontent.com/25175/tvyuan/master/tvbox.json
-// 提取时间：2026-12-04 16:27:42 (北京时间)
+// 来源：https://clun.top/box.json
+// 提取时间：2026-12-04 16:28:21 (北京时间)
 
 // ===== ⚡🟢 测速正常（按速度从快到慢） =====
-// ⚡ 极快 118ms | [2421KB/s｜3217ms｜稳] 🌼金鹰┃资源🌼
-    {"key": "🌼金鹰┃资源🌼", "name": "[2421KB/s|3217ms|稳] 🌼金鹰┃资源🌼", "type": 1, "api": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json", "searchable": 1, "quickSearch": 1, "filterable": 0},
-// ⚡ 极快 124ms | [1864KB/s｜763ms｜稳] 鸡坤 ｜ 采集
-    {"key": "鸡坤 | 采集", "name": "[1864KB/s|763ms|稳] 鸡坤 | 采集", "type": 1, "api": "https://jkunzyapi.com/api.php/provide/vod/", "searchable": 1, "quickSearch": 1, "filterable": 0},
-// ⚡ 极快 248ms | [2478KB/s｜554ms｜稳] 白嫖资源(已修复)
-    {"key": "白嫖资源(已修复)", "name": "[2478KB/s|554ms|稳] 白嫖资源(已修复)", "type": 0, "api": "https://www.kxgav.com/api/xml.php", "searchable": 1, "quickSearch": 1, "filterable": 0},
-// ⚡ 极快 306ms | [2254KB/s｜802ms｜稳] 👖裤佬丨采集
-    {"key": "👖裤佬丨采集", "name": "[2254KB/s|802ms|稳] 👖裤佬丨采集", "type": 1, "api": "https://api.wsyzy.net/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 0},
-// 🟢 流畅 983ms | [1906KB/s｜977ms｜稳] 奶香 ｜ 采集
-    {"key": "奶香 | 采集", "name": "[1906KB/s|977ms|稳] 奶香 | 采集", "type": 1, "api": "https://naixxzy.com/api.php/provide/vod/", "searchable": 1, "quickSearch": 1, "filterable": 0},
-// 🟢 流畅 1198ms | [1873KB/s｜208ms｜稳] 茅台资源
-    {"key": "茅台资源", "name": "[1873KB/s|208ms|稳] 茅台资源", "type": 1, "api": "https://caiji.maotaizy.cc/api.php/provide/vod/?ac=list", "searchable": 1, "quickSearch": 1, "filterable": 0},
-// 🟢 流畅 1605ms | [517KB/s｜1911ms｜稳] 360资源
-    {"key": "360资源", "name": "[517KB/s|1911ms|稳] 360资源", "type": 1, "api": "https://360zy.com/api.php/provide/vod/?ac=list", "searchable": 1, "quickSearch": 1, "filterable": 0},
-// 🟢 流畅 1613ms | [526KB/s｜4052ms｜稳] 360┃直连
-    {"key": "360┃直连", "name": "[526KB/s|4052ms|稳] 360┃直连", "type": 1, "api": "https://360zy.com/api.php/provide/vod/", "searchable": 1, "quickSearch": 1, "filterable": 0},
-// 🟢 流畅 1621ms | [584KB/s｜2281ms｜稳] 360
-    {"key": "360", "name": "[584KB/s|2281ms|稳] 360", "type": 1, "api": "https://360zy.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 0},
-// 🟢 流畅 1629ms | [453KB/s｜7507ms｜中] 🦚360┃采集
-    {"key": "🦚360┃采集", "name": "[453KB/s|7507ms|中] 🦚360┃采集", "type": 1, "api": "https://360zy.com/api.php/provide/vod?", "searchable": 1, "quickSearch": 1, "filterable": 0},
+// ⚡ 极快 63ms | KTV歌厅
+    {"key": "js_KTV歌厅", "name": "KTV歌厅", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/js/bcbede532e91.js", "searchable": 1, "quickSearch": 1, "filterable": 1, "order_num": 0, "ext": "https://clun.top/js/drpy2.js"},
+// ⚡ 极快 111ms | 索尼 ｜ 采集 
+    {"key": "索尼", "name": "索尼 | 采集 ", "type": 1, "api": "https://suoniapi.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
+// ⚡ 极快 162ms | 金鹰 ｜ 采集
+    {"key": "金鹰", "name": "金鹰 | 采集", "type": 1, "api": "https://jyzyapi.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
+// ⚡ 极快 163ms | 黑木耳 ｜ 采集
+    {"key": "黑木耳", "name": "黑木耳 | 采集", "type": 1, "api": "https://json02.heimuer.xyz/api.php/provide/vod/", "quickSearch": 1},
+// ⚡ 极快 167ms | 枫叶[py]
+    {"key": "py_maple", "name": "枫叶[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/44f9153153ee.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "ext": {}},
+// ⚡ 极快 177ms | 袋鼠影视[py]
+    {"key": "py_dsystv", "name": "袋鼠影视[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/c30714979f2e.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "ext": {"host": "https://dsystv.com"}},
+// ⚡ 极快 193ms | 欧乐影院[py]
+    {"key": "py_oule", "name": "欧乐影院[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/b5d963477a8b.py", "searchable": 1, "quickSearch": 1, "changeable": 1},
+// ⚡ 极快 201ms | apple[js]
+    {"key": "apple", "name": "apple[js]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/js/1bb485144674.js"},
+// ⚡ 极快 221ms | 新浪 ｜ 采集
+    {"key": "新浪", "name": "新浪 | 采集", "type": 1, "api": "https://api.xinlangapi.com/xinlangapi.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
+// ⚡ 极快 225ms | 奇优影视[py]
+    {"key": "py_qiyoudy", "name": "奇优影视[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/2f96df7bc2c0.py", "searchable": 1, "quickSearch": 0, "filterable": 1},
+// ⚡ 极快 235ms | PPnix[py]
+    {"key": "py_ppnix", "name": "PPnix[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/476570db2705.py"},
+// ⚡ 极快 247ms | 布布追剧[py]
+    {"key": "py_bubuzhuiju", "name": "布布追剧[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/6423191b23b2.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 268ms | 多多影视[py]
+    {"key": "py_duoduo", "name": "多多影视[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/cdb58fc2673d.py", "searchable": 1, "quickSearch": 1, "changeable": 1},
+// ⚡ 极快 284ms | ikun ｜ 采集
+    {"key": "ikun", "name": "ikun | 采集", "type": 1, "api": "https://ikunzyapi.com/api.php/provide/vod/", "playerType": 1, "searchable": 1, "changeable": 1},
+// ⚡ 极快 354ms | MiFun｜动漫
+    {"key": "py_mifun", "name": "MiFun｜动漫", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/c0d7080d315d.py", "quickSearch": 1, "filterable": 1, "playerType": 2},
+// ⚡ 极快 375ms | 无尽 ｜ 采集
+    {"key": "无尽", "name": "无尽 | 采集", "type": 1, "api": "https://api.wujinapi.net/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
+// ⚡ 极快 388ms | 4KAV[py]
+    {"key": "py_4KAV", "name": "4KAV[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/7d36d020e7a3.py", "quickSearch": 1, "searchable": 1, "filterable": 1},
+// ⚡ 极快 390ms | 樱花 ｜ 采集
+    {"key": "樱花", "name": "樱花 | 采集", "type": 1, "api": "https://m3u8.apiyhzy.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1},
+// ⚡ 极快 396ms | 奇优动漫[py]
+    {"key": "py_奇优动漫", "name": "奇优动漫[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/9d13be491630.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "order_num": 5, "ext": ""},
+// ⚡ 极快 406ms | 番茄动漫[py]
+    {"key": "py_fqdm", "name": "番茄动漫[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/9404199c4739.py", "playerType": 2},
+// ⚡ 极快 538ms | 天堂 ｜ 采集
+    {"key": "电影天堂", "name": "天堂 | 采集", "type": 1, "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/", "searchable": 1, "quickSearch": 0, "filterable": 0, "changeable": 0},
+// ⚡ 极快 542ms | 华视[py]
+    {"key": "py_huavod", "name": "华视[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/d5e23bdeef6d.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 552ms | 剧踪[py]
+    {"key": "py_juzong", "name": "剧踪[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/2d150342bfb9.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 565ms | 影视天堂[py]
+    {"key": "py_ysttv", "name": "影视天堂[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/3316b8fa1832.py", "searchable": 1, "quickSearch": 0, "filterable": 1, "ext": {"host": "https://ysttv.com", "pageFmt": "", "searchFmt": ""}},
+// 🟢 流畅 629ms | 暴風 ｜ 采集
+    {"key": "暴風", "name": "暴風 | 采集", "type": 1, "api": "https://bfzyapi.com/api.php/provide/vod/", "searchable": 1, "changeable": 1},
+// 🟢 流畅 655ms | 旺旺 ｜ 采集
+    {"key": "旺旺", "name": "旺旺 | 采集", "type": 1, "api": "https://api.wwzy.tv/api.php/provide/vod/", "playerType": 1, "searchable": 1, "changeable": 1},
+// 🟢 流畅 667ms | 片库[py]
+    {"key": "py_pianku4k", "name": "片库[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/18f661f07682.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// 🟢 流畅 684ms | 速播 ｜ 采集
+    {"key": "速播", "name": "速播 | 采集", "type": 1, "api": "https://subocaiji.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
+// 🟢 流畅 762ms | 河豚[py]
+    {"key": "py_pufferfish", "name": "河豚[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/acf8a0318e6b.py"},
+// 🟢 流畅 803ms | 云速影视[py]
+    {"key": "py_云速", "name": "云速影视[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/3f34e3a263f5.py", "quickSearch": 1, "filterable": 1, "playerType": 2},
+// 🟢 流畅 845ms | 优质 ｜ 采集
+    {"key": "优质", "name": "优质 | 采集", "type": 1, "api": "https://api.yyzy-tv.vip/inc/apijson.php", "quickSearch": 1, "searchable": 1, "changeable": 1},
+// 🟢 流畅 869ms | 非凡 ｜ 采集
+    {"key": "非凡", "name": "非凡 | 采集", "type": 1, "api": "https://cj.ffzyapi.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
+// 🟢 流畅 945ms | 高清电影[py]
+    {"key": "py_高清电影", "name": "高清电影[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/423e8ffe187d.py"},
+// 🟢 流畅 986ms | 艾旦 ｜ 采集
+    {"key": "艾旦", "name": "艾旦 | 采集", "type": 1, "ext": {"proxy": "proxy"}, "api": "https://www.lovedan.net/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
+// 🟢 流畅 1043ms | 红果[py]
+    {"key": "py_hongguo", "name": "红果[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/5837e00d28a0.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// 🟢 流畅 1162ms | 歪比巴卜[py]
+    {"key": "py_wbbb", "name": "歪比巴卜[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/9fe61910b074.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// 🟢 流畅 1243ms | 量子 ｜ 采集
+    {"key": "量子", "name": "量子 | 采集", "type": 1, "api": "https://cj.lziapi.com/api.php/provide/vod/", "quickSearch": 1, "searchable": 1, "changeable": 1},
+// 🟢 流畅 1252ms | 樱花｜动漫
+    {"key": "py_yinhuaone", "name": "樱花｜动漫", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/23c94107c1b4.py", "quickSearch": 1, "filterable": 1},
+// 🟢 流畅 1371ms | 360 ｜ 采集
+    {"key": "360", "name": "360 | 采集", "type": 1, "api": "https://360zy.com/api.php/provide/vod/", "searchable": 1, "changeable": 1},
+// 🟢 流畅 1397ms | LIBVIO[py]
+    {"key": "py_libvio", "name": "LIBVIO[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/27eab394acfe.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// 🟢 流畅 1398ms | 瓜子[py]
+    {"key": "py_guazi", "name": "瓜子[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/21687e762477.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "ext": {}},
+// 🟢 流畅 1526ms | 荐片[js]
+    {"key": "荐片", "name": "荐片[js]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/js/e01a2134beba.js"},
+// 🟢 流畅 1579ms | 可可追剧[py]
+    {"key": "py_kkys", "name": "可可追剧[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/aec3afc282e9.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// 🟢 流畅 1754ms | 如意[py]
+    {"key": "py_Asyouwish", "name": "如意[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/4f4c50ac6abc.py", "searchable": 1, "quickSearch": 1, "filterable": 1},
+
+// ===== 🟡 较慢（>2000ms） =====
+// 🟡 较慢 2033ms | 创享 ｜ 采集
+    {"key": "创享", "name": "创享 | 采集", "type": 1, "api": "https://ys.cxkjg.cn/api/provide/vod/"},
+// 🟡 较慢 2181ms | 聚合短剧[js]
+    {"key": "聚合短剧", "name": "聚合短剧[js]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/js/06a8c0badc06.js", "style": {"type": "rect", "ratio": 1.33}, "changeable": 1},
+// 🟡 较慢 2940ms | 粤漫动漫[py]
+    {"key": "py_粤漫动漫", "name": "粤漫动漫[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/5e5946dc415d.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "order_num": 5, "ext": ""},
+// 🟡 较慢 2993ms | 苹果[py]
+    {"key": "py_apples", "name": "苹果[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/f48ec1bb6848.py"},
+// 🟡 较慢 3344ms | 爱瓜TV[py]
+    {"key": "py_aigua", "name": "爱瓜TV[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/7c9093c35621.py", "searchable": 1, "quickSearch": 1, "filterable": 1, "order_num": 5, "ext": ""},
+// 🟡 较慢 3477ms | 金牌影院[py]
+    {"key": "py_金牌影院", "name": "金牌影院[py]", "type": 3, "searchable": 1, "quickSearch": 1, "filterable": 1, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/117d82bd2ab0.py", "order_num": 5, "ext": ""},
+// 🟡 较慢 3703ms | 界影视[py]
+    {"key": "py_jieyingshi", "name": "界影视[py]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/py/b1e26569c7ec.py", "searchable": 1, "quickSearch": 0, "filterable": 0, "changeable": 0},
+// 🟡 较慢 3871ms | 金牌[js]
+    {"key": "金牌影院", "name": "金牌[js]", "type": 3, "api": "https://cdn.jsdmirror.com/gh/kyomomoxia/TVBOX@main/assets/js/37342776a659.js"},
+
+// ===== ⚪ 内置爬虫（需在影视仓 App 内实测） =====
+    {"key": "1", "name": "--- 1 ---"},
+    {"key": "2", "name": "--- 2 ---"},
+    {"key": "3", "name": "--- 3 ---"},
+    {"key": "4", "name": "--- 4 ---"},
+    {"key": "5", "name": "--- 5 ---"},
+    {"key": "6", "name": "--- 6 ---"},
+    {"key": "7", "name": "--- 7 ---"},
+    {"key": "8", "name": "--- 8 ---"},
 
