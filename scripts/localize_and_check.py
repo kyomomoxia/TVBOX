@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TVBox 源私有化加工厂 + 一键测速双份导出
+TVBox 源私有化加工厂 + 一键测速双份导出（兼容 TVBox / 苹果CMS / MoonTV / KVideo / TTTTV 格式）
 """
 import concurrent.futures
 import copy
@@ -37,6 +37,8 @@ SSL_CTX = ssl.create_default_context()
 SSL_CTX.check_hostname = False
 SSL_CTX.verify_mode = ssl.CERT_NONE
 
+ADULT_GROUPS = {"r18", "adult", "18+", "av", "成人", "福利", "伦理", "色情"}
+
 
 def strip_comments(text: str) -> str:
     """去掉行首或空白后的 // 注释，不误伤 http:// 和 https://"""
@@ -47,8 +49,63 @@ def strip_comments(text: str) -> str:
     return "\n".join(lines)
 
 
+def is_adult_entry(item: dict) -> bool:
+    if item.get("r18") is True or item.get("is_adult") is True or item.get("adult") is True:
+        return True
+    grp = str(item.get("group", "") or "").strip().lower()
+    if grp in ADULT_GROUPS:
+        return True
+    return False
+
+
+def convert_to_tvbox_site(item: dict, fallback_key: str = ""):
+    """把 TVBox / TTTTV / KVideo / MoonTV / LibreTV 单条对象统一成 TVBox 站点对象"""
+    if not isinstance(item, dict):
+        return None
+    if item.get("enabled") is False or is_adult_entry(item):
+        return None
+
+    # 已经是标准 TVBox 站点（含 type 和 api）
+    if "type" in item and "api" in item:
+        return item
+
+    # 苹果CMS / KVideo / TTTTV / MoonTV / LibreTV 格式
+    api_url = item.get("api") or item.get("baseUrl") or item.get("url")
+    if isinstance(api_url, str) and api_url.startswith(("http://", "https://")):
+        name = str(item.get("name") or fallback_key or "苹果CMS源").strip()
+        raw_key = str(item.get("key") or item.get("id") or fallback_key or name).strip()
+        key = re.sub(r'[^a-zA-Z0-9_\-\u4e00-\u9fff]+', '_', raw_key).strip("_") or "cms_site"
+        return {
+            "key": key,
+            "name": name,
+            "type": 1,
+            "api": api_url.strip(),
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+        }
+    return None
+
+
+def normalize_entries(raw_items):
+    """把列表或字典映射批量转成标准 TVBox sites 列表"""
+    result = []
+    if isinstance(raw_items, list):
+        for idx, it in enumerate(raw_items):
+            converted = convert_to_tvbox_site(it, fallback_key=f"cms_{idx+1}")
+            if converted:
+                result.append(converted)
+    elif isinstance(raw_items, dict):
+        for k, v in raw_items.items():
+            if isinstance(v, dict):
+                converted = convert_to_tvbox_site(v, fallback_key=str(k))
+                if converted:
+                    result.append(converted)
+    return result
+
+
 def parse_input_data(raw_text: str):
-    """兼容单条、多条、sites 数组或完整 JSON，返回 (sites_list, top_spider)"""
+    """兼容 TVBox、TTTTV、KVideo、MoonTV、LibreTV 等多种 JSON 格式，返回 (sites_list, top_spider)"""
     text = strip_comments(raw_text).strip()
     if not text:
         return [], ""
@@ -58,16 +115,25 @@ def parse_input_data(raw_text: str):
 
     if re.match(r'^"sites"\s*:', text):
         obj = json.loads("{" + text + "}")
-        return obj.get("sites", []), ""
+        return normalize_entries(obj.get("sites", [])), ""
 
     try:
         obj = json.loads(text)
         if isinstance(obj, dict):
             if "sites" in obj and isinstance(obj["sites"], list):
-                return obj["sites"], str(obj.get("spider", "") or "")
-            return [obj], ""
+                return normalize_entries(obj["sites"]), str(obj.get("spider", "") or "")
+            if "sources" in obj and isinstance(obj["sources"], (list, dict)):
+                return normalize_entries(obj["sources"]), ""
+            if "api_site" in obj and isinstance(obj["api_site"], (dict, list)):
+                return normalize_entries(obj["api_site"]), ""
+            single = convert_to_tvbox_site(obj)
+            if single:
+                return [single], ""
+            dict_sites = normalize_entries(obj)
+            if dict_sites:
+                return dict_sites, ""
         if isinstance(obj, list):
-            return obj, ""
+            return normalize_entries(obj), ""
     except json.JSONDecodeError:
         pass
 
@@ -75,12 +141,11 @@ def parse_input_data(raw_text: str):
     wrapped = re.sub(r',\s*([\]}])', r'\1', wrapped)
     obj = json.loads(wrapped)
     if isinstance(obj, list):
-        return obj, ""
+        return normalize_entries(obj), ""
     raise ValueError("无法识别 JSON 格式，请检查括号或引号是否成对。")
 
 
 def resolve_relative_url(val: str, base_url: str) -> str:
-    """把 ./py/a.py 或 ./jar/spider.jar;md5;xxx 补全为完整绝对 URL"""
     if not isinstance(val, str) or not val or not base_url:
         return val
     if val.startswith(("http://", "https://", "clan://", "csp_")):
@@ -94,7 +159,6 @@ def resolve_relative_url(val: str, base_url: str) -> str:
 
 
 def normalize_remote_site(orig: dict, base_url: str, top_spider: str) -> dict:
-    """将远程 JSON 中的单条站点补全为可独立粘贴的完整格式"""
     site = copy.deepcopy(orig)
     full_spider = resolve_relative_url(top_spider, base_url) if top_spider else ""
 
@@ -458,7 +522,7 @@ def main():
         f"- **运行模式**：{mode_title}",
         f"- **检测时间**：{now_str}",
         f"- **汇总统计**：总计 **{len(results)}** 条 ｜ ⚡🟢 正常 **{len(ok_fast)}** 条 ｜ 🟡 较慢 **{len(slow)}** 条 ｜ 🔴 失效/超时 **{len(failed)}** 条 ｜ ⚪ 内置爬虫 **{len(builtin)}** 条",
-        "> 提示：线上测速完成后，根目录会同时生成两份按速度排好序的文件：**`picked_local.txt`**（已本地化，可直接粘进 kyomomo.top）和 **`picked_raw.txt`**（保留原链接，方便留底对比）。\n",
+        "> 提示：已自动兼容 TVBox 与苹果 CMS（KVideo / TTTTV / MoonTV / LibreTV）源格式并过滤 R18 源；线上测速结果已写入 **`picked_local.txt`** 和 **`picked_raw.txt`**。\n",
     ]
 
     if failed:
@@ -491,12 +555,12 @@ def main():
     if mode_online:
         write_picked_file(
             PICKED_RAW_FILE,
-            "原版源（保留原仓库完整链接，已过滤失效源）",
+            "原版源（保留原仓库完整链接，已过滤失效源与 R18）",
             TEST_URL, now_str, ok_fast, slow, builtin, "raw_site",
         )
         write_picked_file(
             PICKED_LOCAL_FILE,
-            "加工后成品源（已存入本仓 assets/ 并换国内 CDN，可直接复制粘进 kyomomo.top）",
+            "加工后成品源（已转为标准 TVBox 格式并本地化，可直接复制粘进 kyomomo.top）",
             TEST_URL, now_str, ok_fast, slow, builtin, "local_site",
         )
     else:
