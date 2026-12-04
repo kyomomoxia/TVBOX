@@ -3,7 +3,8 @@
 # 影探4K：由 影探4k.js 移植到鱼壳 webhtv 站点注入使用的 Python Spider。
 # 用法：把本文件放到手机 /sdcard/py/影探4K.py，站点配置 api 填 file:///sdcard/py/影探4K.py
 #
-# ★★★ 版本水印 v6-fastfail（2026-12-04）★★★
+# ★★★ 版本水印 v7-fastfail（2026-12-04）★★★
+# v7 = v6 基础上修正解析口×pid 候选顺序（fys13→yjy9 活口优先，跳过实测死口组合）。
 # v6 修复（真机四片实测：欢迎来龙餐馆/多喜一家人/风生水起/四渡）：
 #   ① 解析口的确定性失败（WAF 防火墙页 / System Error / {"code":0,"msg":"解析失败"}）
 #     之前仍按瞬时抖动重试 3 轮×2口×5pid，一条死链白等 15 秒；现在立即放弃该 (口,pid)
@@ -85,6 +86,23 @@ _DEAD_TTL = 300
 #     保留级联 + 冷却避免每次白等。
 PARSE_FALLBACK_WEB = (13, 9, 7, 5, 8)
 PARSE_FALLBACK_4K = (8, 6, 7, 16)
+
+# v7：显式(口,pid)候选对，活口优先。实测(2026-12-04)只有 fys13 / yjy9 能解出完整正片，
+# 其余组合一律 code:0 解析失败。按顺序试，命中最前面的活口即返回，避免拿死口做无谓尝试。
+# 元组第二项 = PARSE_APIS 索引(0=fys, 1=yjy)。
+PARSE_COMBOS_WEB = (
+    (0, 13), (1, 9),            # 活口：fys13、yjy9
+    (0, 7),  (1, 7),            # 远期轮换兜底
+    (0, 5),  (1, 5),
+    (0, 8),  (1, 8),
+    (0, 9),  (1, 13),           # 交叉兜底（口换个 pid 再试）
+)
+PARSE_COMBOS_4K = (
+    (0, 8),  (1, 8),
+    (0, 6),  (1, 6),
+    (0, 7),  (1, 7),
+    (0, 16), (1, 16),
+)
 # 同一集链接解析失败的负缓存（秒）：失效链接 2 分钟内秒回空，
 # 不再每次点播都烧满 15 秒预算；换一集/换线路互不影响。
 FAIL_CACHE_TTL = 120
@@ -443,9 +461,10 @@ def parse_url(raw, kind='web', deadline=None):
     if deadline is None:
         deadline = time.time() + PARSE_BUDGET
     now = time.time()
-    pids = PARSE_FALLBACK_4K if kind == '4k' else PARSE_FALLBACK_WEB
     bases = list(PARSE_APIS) or [PARSE_API]
-    combos = [(b, pid) for pid in pids for b in bases]
+    combos_cfg = PARSE_COMBOS_4K if kind == '4k' else PARSE_COMBOS_WEB
+    # 口索引越界时跳过，保证配置里写死的索引永远安全
+    combos = [(bases[bi], pid) for bi, pid in combos_cfg if bi < len(bases)]
     for base, pid in combos:
         if time.time() >= deadline:
             return ''
