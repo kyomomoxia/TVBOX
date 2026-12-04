@@ -7,7 +7,7 @@
 #   2. homeContent 返回 filters 配置，使 TVBox 显示年份/排序筛选器
 #   3. categoryContent 继续使用 m=66 真正分类接口，避免内容重复
 #   4. 修复短剧/纪录片重复：移除重复纪录片，新增"直播"分类 (m=76)
-#   5. ★ 客户端版本 2.1.2 → 2.2.5（服务端已停用 2.1.2，会返回
+#   5. ★ 客户端版本 2.1.2 → 2.3.0（服务端已停用 2.1.2，会返回
 #      errno 4612「当前客户端版本已停用或未登记，请升级后重试」）
 #   6. ★ 补 boot 后重试：service=3 的接口要求本 session 已先完成 boot
 #      上报设备信息，否则返回 4612「…未登录…」
@@ -429,7 +429,7 @@ class GuluClient:
 
     def boot(self):
         aid = self.android_id.decode()
-        device_info = pb_str(1, "咕噜咕噜") + pb_str(2, "2.2.5") \
+        device_info = pb_str(1, "咕噜咕噜") + pb_str(2, "2.3.0") \
                     + pb_str(3, "com.jymqfh.xee") + pb_str(4, aid) + pb_str(5, "212")
         device_state = pb_str(1, aid) + pb_var(2, 0) + pb_str(3, "11") \
                      + pb_str(4, "Pixel 4") + pb_str(5, "google/redfin/redfin:11/RQ3A.211001.001") \
