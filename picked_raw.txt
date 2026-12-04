@@ -1,98 +1,50 @@
 // 原版源（保留原仓库完整链接，已过滤失效源与 R18）
-// 来源：https://raw.githubusercontent.com/WEP-56/TTTTV-config/main/sources.json
-// 提取时间：2026-12-04 17:24:21 (北京时间)
+// 来源：https://raw.githubusercontent.com/puppet680/KVideo-config/main/lite.json
+// 提取时间：2026-12-04 17:27:33 (北京时间)
 
 // ===== ⚡🟢 测速正常（按速度从快到慢） =====
-// ⚡ 极快 121ms | 🎬飘零资源
-    {"key": "p2100_net", "name": "🎬飘零资源", "type": 1, "api": "https://p2100.net/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 127ms | 🎬索尼资源
-    {"key": "suonizy_net", "name": "🎬索尼资源", "type": 1, "api": "https://suoniapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 144ms | 🎬无尽资源
-    {"key": "wujinzy_me", "name": "🎬无尽资源", "type": 1, "api": "https://api.wujinapi.me/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 170ms | 🎬非凡影视
-    {"key": "ffzy", "name": "🎬非凡影视", "type": 1, "api": "http://ffzy5.tv/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 173ms | 🎬最大资源
-    {"key": "zuida_xyz", "name": "🎬最大资源", "type": 1, "api": "https://api.zuidapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 179ms | 🎬最大点播
-    {"key": "zuidazy", "name": "🎬最大点播", "type": 1, "api": "http://zuidazy.me/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 180ms | 🎬红牛资源
-    {"key": "www_hongniuzy_com", "name": "🎬红牛资源", "type": 1, "api": "https://www.hongniuzy2.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 183ms | 🎬光速资源
-    {"key": "api_guangsuapi_com", "name": "🎬光速资源", "type": 1, "api": "https://api.guangsuapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 197ms | 🎬极速资源
-    {"key": "jszyapi_com", "name": "🎬极速资源", "type": 1, "api": "https://jszyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 205ms | 🎬牛牛点播
-    {"key": "niuniuzy", "name": "🎬牛牛点播", "type": 1, "api": "https://api.niuniuzy.me/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 220ms | 🎬无尽资源
-    {"key": "wujinapi_cc", "name": "🎬无尽资源", "type": 1, "api": "https://api.wujinapi.cc/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 221ms | 🎬快车资源
-    {"key": "kuaichezy_com", "name": "🎬快车资源", "type": 1, "api": "https://caiji.kuaichezy.org/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 225ms | 🎬金鹰资源
-    {"key": "jyzyapi", "name": "🎬金鹰资源", "type": 1, "api": "https://jyzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 229ms | 🎬无尽资源
-    {"key": "wujinapi_net", "name": "🎬无尽资源", "type": 1, "api": "https://api.wujinapi.net/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 230ms | 🎬天涯资源
-    {"key": "tyyszy", "name": "🎬天涯资源", "type": 1, "api": "https://tyyszy.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 238ms | 🎬360 资源
-    {"key": "360zy_com", "name": "🎬360 资源", "type": 1, "api": "https://360zyzz.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 247ms | 🎬鸭鸭资源
-    {"key": "yayazy3_com", "name": "🎬鸭鸭资源", "type": 1, "api": "https://cj.yayazy.net/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 248ms | 🎬闪电资源
-    {"key": "shandianzy_com", "name": "🎬闪电资源", "type": 1, "api": "https://xsd.sdzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 256ms | 🎬最大点播
-    {"key": "zuidazy_co", "name": "🎬最大点播", "type": 1, "api": "https://zuidazy.me/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 258ms | 🎬U酷影视
-    {"key": "api_ukuapi88_com", "name": "🎬U酷影视", "type": 1, "api": "https://api.ukuapi88.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 258ms | 🎬红牛资源
-    {"key": "hongniuzy3", "name": "🎬红牛资源", "type": 1, "api": "https://www.hongniuzy3.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 261ms | 🎬闪电资源
-    {"key": "sdzyapi", "name": "🎬闪电资源", "type": 1, "api": "https://sdzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 286ms | 🎬虎牙资源
-    {"key": "www_huyaapi_com", "name": "🎬虎牙资源", "type": 1, "api": "https://www.huyaapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 291ms | 🎬百度云资源
-    {"key": "apibdzy", "name": "🎬百度云资源", "type": 1, "api": "https://api.apibdzy.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 295ms | 🎬iKun资源
-    {"key": "ikunzy_com", "name": "🎬iKun资源", "type": 1, "api": "https://ikunzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 312ms | 🎬无尽影视
-    {"key": "wujinzy_com", "name": "🎬无尽影视", "type": 1, "api": "https://api.wujinapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 330ms | 🎬魔都动漫
-    {"key": "caiji_moduapi_cc", "name": "🎬魔都动漫", "type": 1, "api": "https://caiji.moduapi.cc/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 331ms | 🎬U酷资源
-    {"key": "ukuapi", "name": "🎬U酷资源", "type": 1, "api": "https://api.ukuapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 348ms | 🎬魔都资源
-    {"key": "www_moduzy_net", "name": "🎬魔都资源", "type": 1, "api": "https://www.mdzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 392ms | 🎬电影天堂
-    {"key": "dyttzyapi_com", "name": "🎬电影天堂", "type": 1, "api": "http://caiji.dyttzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 401ms | 🎬豪华资源
-    {"key": "hhzyapi", "name": "🎬豪华资源", "type": 1, "api": "https://hhzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 428ms | 🎬樱花资源
-    {"key": "yhzy_cc", "name": "🎬樱花资源", "type": 1, "api": "https://m3u8.apiyhzy.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// ⚡ 极快 524ms | 🎬新浪资源
-    {"key": "xinlangapi_com", "name": "🎬新浪资源", "type": 1, "api": "https://api.xinlangapi.com/xinlangapi.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 668ms | 🎬速播资源
-    {"key": "www_subozy_com", "name": "🎬速播资源", "type": 1, "api": "https://subocaiji.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 679ms | 🎬暴风资源
-    {"key": "bfzy_tv", "name": "🎬暴风资源", "type": 1, "api": "https://bfzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 699ms | 🎬猫眼资源
-    {"key": "www_maoyanzy_com", "name": "🎬猫眼资源", "type": 1, "api": "https://api.maoyanapi.top/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 936ms | 🎬非凡资源
-    {"key": "ffzyapi_com", "name": "🎬非凡资源", "type": 1, "api": "https://api.ffzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 968ms | 🎬量子资源
-    {"key": "cj_lzcaiji_com", "name": "🎬量子资源", "type": 1, "api": "https://cj.lzcaiji.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 989ms | 🎬量子影视
-    {"key": "lzizy_net", "name": "🎬量子影视", "type": 1, "api": "https://cj.lziapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 1033ms | 🎬非凡资源
-    {"key": "ffzyapi", "name": "🎬非凡资源", "type": 1, "api": "https://cj.ffzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 1246ms | 🎬茅台资源
-    {"key": "mtzy_me", "name": "🎬茅台资源", "type": 1, "api": "https://caiji.maotaizy.cc/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟢 流畅 1332ms | 🎬如意资源
-    {"key": "ruyi", "name": "🎬如意资源", "type": 1, "api": "http://cj.rycjapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 114ms | 🎬无尽资源
+    {"key": "wujin", "name": "🎬无尽资源", "type": 1, "api": "https://api.wujinapi.me/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 130ms | 🎬极速资源
+    {"key": "jisu", "name": "🎬极速资源", "type": 1, "api": "https://jszyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 133ms | 🎬最大资源
+    {"key": "zuida", "name": "🎬最大资源", "type": 1, "api": "https://api.zuidapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 201ms | 🎬iKun资源
+    {"key": "ikun", "name": "🎬iKun资源", "type": 1, "api": "https://ikunzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 208ms | 🎬新浪资源
+    {"key": "xinlang", "name": "🎬新浪资源", "type": 1, "api": "https://api.xinlangapi.com/xinlangapi.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 215ms | 🎬红牛资源
+    {"key": "hongniu", "name": "🎬红牛资源", "type": 1, "api": "https://www.hongniuzy2.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 217ms | 🎬金鹰点播
+    {"key": "jinying", "name": "🎬金鹰点播", "type": 1, "api": "https://jinyingzy.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 223ms | 🎬光速资源
+    {"key": "guangsu", "name": "🎬光速资源", "type": 1, "api": "https://api.guangsuapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 308ms | 🎬豪华资源
+    {"key": "hhzy", "name": "🎬豪华资源", "type": 1, "api": "https://hhzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 326ms | 🎬360 资源
+    {"key": "360zy", "name": "🎬360 资源", "type": 1, "api": "https://360zyzz.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 336ms | 🎬暴风资源
+    {"key": "baofeng", "name": "🎬暴风资源", "type": 1, "api": "https://bfzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 376ms | 🎬电影天堂
+    {"key": "dytt", "name": "🎬电影天堂", "type": 1, "api": "http://caiji.dyttzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 403ms | 🎬U酷影视
+    {"key": "uku", "name": "🎬U酷影视", "type": 1, "api": "https://api.ukuapi88.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 467ms | 🎬魔都动漫
+    {"key": "modudm", "name": "🎬魔都动漫", "type": 1, "api": "https://caiji.moduapi.cc/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// ⚡ 极快 509ms | 🎬魔都资源
+    {"key": "modu", "name": "🎬魔都资源", "type": 1, "api": "https://www.mdzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// 🟢 流畅 801ms | 🎬猫眼资源
+    {"key": "maoyan", "name": "🎬猫眼资源", "type": 1, "api": "https://api.maoyanapi.top/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// 🟢 流畅 1024ms | 🎬速播资源
+    {"key": "subo", "name": "🎬速播资源", "type": 1, "api": "https://subocaiji.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// 🟢 流畅 1213ms | 🎬非凡资源
+    {"key": "feifan", "name": "🎬非凡资源", "type": 1, "api": "https://api.ffzyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// 🟢 流畅 1411ms | 🎬量子资源
+    {"key": "liangzi", "name": "🎬量子资源", "type": 1, "api": "https://cj.lzcaiji.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// 🟢 流畅 1748ms | 🎬如意资源
+    {"key": "ryzy", "name": "🎬如意资源", "type": 1, "api": "https://cj.rycjapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
 
 // ===== 🟡 较慢（>2000ms） =====
-// 🟡 较慢 2985ms | 🎬如意资源
-    {"key": "rycjapi", "name": "🎬如意资源", "type": 1, "api": "https://cj.rycjapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟡 较慢 4628ms | 🎬360资源
-    {"key": "360zy", "name": "🎬360资源", "type": 1, "api": "https://360zy.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
-// 🟡 较慢 5218ms | 🎬-爱奇艺-
-    {"key": "iqiyizyapi_com", "name": "🎬-爱奇艺-", "type": 1, "api": "https://iqiyizyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
+// 🟡 较慢 4923ms | 🎬-爱奇艺-
+    {"key": "iqiyi", "name": "🎬-爱奇艺-", "type": 1, "api": "https://iqiyizyapi.com/api.php/provide/vod", "searchable": 1, "quickSearch": 1, "filterable": 1},
 
